@@ -6,3 +6,18 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Private Firebase database backups
+firebase-backups/
+
+# Local safety backups
+*.bak
+.vercel/
+
+# Additional local safety backup files
+*.dns-backup
+*.before-bom-fix
+*.disabled-backup
+
+# Private security migration backups
+security_migration_backup/

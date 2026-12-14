@@ -1,13 +1,13 @@
 {
-  "version": 2,
-  "rewrites": [
-    {
-      "source": "/api/ai/chat",
-      "destination": "/api/ai/chat"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
+    "version":  2,
+    "rewrites":  [
+                     {
+                         "destination":  "/api/ai/chat",
+                         "source":  "/api/ai/chat"
+                     },
+                     {
+                         "destination":  "/index.html",
+                         "source":  "/(.*)"
+                     }
+                 ]
 }

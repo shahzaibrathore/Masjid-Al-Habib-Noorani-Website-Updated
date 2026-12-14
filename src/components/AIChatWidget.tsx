@@ -6,7 +6,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MessageSquare, X, Send, Bot, Sparkles, AlertCircle } from 'lucide-react';
-import { PortalDatabase } from '../data';
 import { ReligiousStaff } from '../types';
 
 interface Message {
@@ -26,15 +25,7 @@ interface AIChatWidgetProps {
   religiousStaff?: ReligiousStaff[];
 }
 
-export default function AIChatWidget({
-  prayerTimings,
-  announcements,
-  historySections,
-  activities,
-  administrators,
-  projects,
-  religiousStaff = []
-}: AIChatWidgetProps) {
+export default function AIChatWidget(_props: AIChatWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -47,9 +38,9 @@ export default function AIChatWidget({
   // Suggested questions for users to get started instantly
   const suggestions = [
     "Namaz ke timings kya hain?",
-    "Solar Project ki updates dein",
+    "Masjid ki activities kya hain?",
     "Masjid kab tameer hui thi?",
-    "Committee members ke naam batayein",
+    "Masjid ki location kya hai?",
     "Dars-e-Quran kab hota hai?"
   ];
 
@@ -60,7 +51,7 @@ export default function AIChatWidget({
         {
           id: 'welcome',
           role: 'model',
-          text: "Assalam-o-Alaikum Wa Rahmatullah Wa Barakatuh! Main Masjid Al-Habib Noorani ka AI Assistant hoon. Aap mujh se namaz ke auqat (prayer times), announcements, masjid ki tareekh (history), ya kisi bhi activity/funds ke baare mein sawal pooch sakte hain. Main Roman Urdu aur English dono mein jawab de sakta hoon!",
+          text: "Assalam-o-Alaikum Wa Rahmatullah Wa Barakatuh! Main Masjid Al-Habib Noorani ka AI Assistant hoon. Aap mujh se namaz ke auqat (prayer times), announcements, masjid ki tareekh (history), activities aur location ke baare mein sawal pooch sakte hain. Main Roman Urdu aur English dono mein jawab de sakta hoon!",
           timestamp: new Date()
         }
       ]);
@@ -90,20 +81,6 @@ export default function AIChatWidget({
     setIsLoading(true);
 
     try {
-      // Get the extra information added by the admin from LocalStorage via PortalDatabase
-      const extraInfo = PortalDatabase.get<string>('ai_extra_info', '');
-
-      // Combine relevant context for the server
-      const contextData = {
-        prayerTimings,
-        announcements: announcements.filter(a => a.active),
-        historySections,
-        activities,
-        administrators,
-        projects,
-        religiousStaff,
-        extraInfo
-      };
 
       // Format previous conversation history (excluding the current user message)
       const chatHistory = messages
@@ -120,8 +97,7 @@ export default function AIChatWidget({
         },
         body: JSON.stringify({
           message: textToSend,
-          history: chatHistory,
-          contextData
+          history: chatHistory
         })
       });
 
@@ -175,7 +151,7 @@ export default function AIChatWidget({
                   <h3 className="text-sm font-heading font-extrabold text-white tracking-wide flex items-center gap-1.5 uppercase">
                     Habib Noorani AI <Sparkles className="w-3.5 h-3.5 text-gold-500" />
                   </h3>
-                  <p className="text-[10px] text-teal-400 font-medium">Digital Companion • Rawayati Islami Rahnumayi</p>
+                  <p className="text-[10px] text-teal-400 font-medium">Digital Companion â€¢ Rawayati Islami Rahnumayi</p>
                 </div>
               </div>
               <button 

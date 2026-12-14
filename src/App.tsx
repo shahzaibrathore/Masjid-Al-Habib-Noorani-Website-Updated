@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -12,23 +12,9 @@ import {
   ReligiousStaff
 } from './types';
 import { PortalDatabase, INITIAL_PASSWORDS } from './data';
-import { restoreAllFromCloud, saveToCloud, clearCloudBypass, isCloudBypassed, subscribeToCloudChanges } from './firebase';
 import { gsap } from 'gsap';
 
 import { ToastProvider } from './components/Toast';
-
-function isDeepEqual(a: any, b: any): boolean {
-  if (a === b) return true;
-  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return false;
-  const keysA = Object.keys(a);
-  const keysB = Object.keys(b);
-  if (keysA.length !== keysB.length) return false;
-  for (const key of keysA) {
-    if (!keysB.includes(key)) return false;
-    if (!isDeepEqual(a[key], b[key])) return false;
-  }
-  return true;
-}
 
 // Component Imports
 import Particles from './components/Particles';
@@ -401,8 +387,6 @@ export default function App() {
   };
 
   // System States (Synced from PortalDatabase / localStorage)
-  const [cloudSyncState, setCloudSyncState] = useState<'synced' | 'syncing' | 'error' | 'idle'>('idle');
-  const [hasLoadedFromCloud, setHasLoadedFromCloud] = useState<boolean>(false);
 
   const [passwords, setPasswords] = useState<ProtectedPagePassword[]>(() => 
     PortalDatabase.get('passwords', [])
@@ -434,9 +418,7 @@ export default function App() {
   const [others, setOthers] = useState<OtherFundEntry[]>(() => 
     PortalDatabase.get('other_fund_entries', [])
   );
-  const [expenses, setExpenses] = useState<Expense[]>(() => 
-    PortalDatabase.get('expenses', [])
-  );
+  const [expenses, setExpenses] = useState<Expense[]>([]);
   const [projects, setProjects] = useState<Project[]>(() => 
     PortalDatabase.get('projects', [])
   );
@@ -456,280 +438,95 @@ export default function App() {
     PortalDatabase.get('religious_staff', [])
   );
 
-  // Load and sync from Google Cloud Firestore on startup, and set up real-time listener
+  // Load existing browser data and heal the project password registry.
   useEffect(() => {
-    let unsubscribe: (() => void) | null = null;
+    try {
+      const resolvedPasswords = PortalDatabase.get('passwords', []);
+      const resolvedProjects = PortalDatabase.get('projects', []);
 
-    async function loadCloudData() {
-      setCloudSyncState('syncing');
-      try {
-        const cloudData = await restoreAllFromCloud();
-        
-        const SYNC_KEYS = [
-          'passwords', 'prayer_timings', 'history_sections', 'activities', 
-          'map_settings', 'announcements', 'funds', 'members', 'transactions', 
-          'other_fund_entries', 'expenses', 'projects', 'audit_logs', 'commitments',
-          'religious_staff', 'administrators', 'notice_template', 'ai_extra_info',
-          'custom_theme_colors', 'custom_bg_image', 'custom_bg_opacity',
-          'section_bg_settings', 'section_custom_colors', 'current_theme_id'
+      let passwordsUpdated = false;
+      const currentPasswords = [...resolvedPasswords];
+
+      INITIAL_PASSWORDS.forEach(seeded => {
+        const exists = currentPasswords.some(p => p.id === seeded.id);
+        if (!exists) {
+          currentPasswords.push(seeded);
+          passwordsUpdated = true;
+        }
+      });
+
+      const legacyIds = ['masjid_shop_rent', 'masjid_zakat_ledger', 'bazm_bazm_custom_event'];
+      for (let i = currentPasswords.length - 1; i >= 0; i--) {
+        if (legacyIds.includes(currentPasswords[i].id)) {
+          currentPasswords.splice(i, 1);
+          passwordsUpdated = true;
+        }
+      }
+
+      resolvedProjects.forEach(proj => {
+        const keys = [
+          { suffix: 'portfolio', name: 'Portfolio' },
+          { suffix: 'fixed', name: 'Monthly Fund' },
+          { suffix: 'other', name: 'Other Contrib' },
+          { suffix: 'expenses', name: 'Expenditures' },
+          { suffix: 'commitments', name: 'Commitments' }
         ];
 
-        // Bi-directional synchronization on startup (ensuring no data is lost and offline/quota-exhausted local changes can sync when possible)
-        const startupPromises = [];
-        for (const key of SYNC_KEYS) {
-          const cloudItem = cloudData[key];
-          const cloudTime = cloudItem ? (cloudItem.updatedAt || 0) : 0;
+        keys.forEach(k => {
+          const passwordId = `project_${proj.id}_${k.suffix}`;
+          const exists = currentPasswords.some(p => p.id === passwordId);
 
-          const localValStr = localStorage.getItem(`masjid_habib_${key}`);
-          const localTimeStr = localStorage.getItem(`masjid_habib_time_${key}`);
-          const localTime = localTimeStr ? parseInt(localTimeStr, 10) : 0;
-
-          if (cloudItem) {
-            // Cloud has data
-            if (localValStr === null || cloudTime > localTime) {
-              // Pull from cloud: either new device/session or cloud has newer edits
-              localStorage.setItem(`masjid_habib_${key}`, JSON.stringify(cloudItem.data));
-              localStorage.setItem(`masjid_habib_time_${key}`, cloudTime.toString());
-            } else if (localTime > cloudTime && localValStr !== null) {
-              // Local has newer changes (e.g. from quota bypass or offline edits) -> Push local to cloud
-              try {
-                const parsed = JSON.parse(localValStr);
-                startupPromises.push(saveToCloud(key, parsed, true));
-              } catch (e) {
-                console.error(`Failed to push newer local key "${key}" to cloud:`, e);
-              }
-            }
-          } else {
-            // Not present on cloud -> Push local to cloud
-            if (localValStr !== null) {
-              try {
-                const parsed = JSON.parse(localValStr);
-                startupPromises.push(saveToCloud(key, parsed, true));
-              } catch (e) {
-                console.error(`Failed to sync key "${key}" to cloud:`, e);
-              }
-            }
-          }
-        }
-        if (startupPromises.length > 0) {
-          try {
-            await Promise.all(startupPromises);
-          } catch (e) {
-            console.error('Some startup sync pushes failed:', e);
-          }
-        }
-        
-        // Hydrate React states from the resolved local database (which is guaranteed to have the newest values)
-        const resolvedPasswords = PortalDatabase.get('passwords', []);
-        const resolvedProjects = PortalDatabase.get('projects', []);
-
-        // Auto-healing Project security keys registry synchronization and system passwords healing (only run once on startup)
-        let passwordsUpdated = false;
-        const currentPasswords = [...resolvedPasswords];
-
-        // First, heal static INITIAL_PASSWORDS
-        INITIAL_PASSWORDS.forEach(seeded => {
-          const exists = currentPasswords.some(p => p.id === seeded.id);
           if (!exists) {
-            currentPasswords.push(seeded);
+            currentPasswords.push({
+              id: passwordId,
+              pageName: `Project [${proj.name}] ${k.name}`,
+              passwordValue: '786'
+            });
             passwordsUpdated = true;
           }
         });
+      });
 
-        // Remove legacy unused passwords
-        const legacyIds = ['masjid_shop_rent', 'masjid_zakat_ledger', 'bazm_bazm_custom_event'];
-        for (let i = currentPasswords.length - 1; i >= 0; i--) {
-          if (legacyIds.includes(currentPasswords[i].id)) {
-            currentPasswords.splice(i, 1);
-            passwordsUpdated = true;
-          }
-        }
-
-        // Then, dynamic project keys
-        resolvedProjects.forEach(proj => {
-          const keys = [
-            { suffix: 'portfolio', name: 'Portfolio' },
-            { suffix: 'fixed', name: 'Monthly Fund' },
-            { suffix: 'other', name: 'Other Contrib' },
-            { suffix: 'expenses', name: 'Expenditures' },
-            { suffix: 'commitments', name: 'Commitments' }
-          ];
-          
-          keys.forEach(k => {
-            const passwordId = `project_${proj.id}_${k.suffix}`;
-            const exists = currentPasswords.some(p => p.id === passwordId);
-            if (!exists) {
-              currentPasswords.push({
-                id: passwordId,
-                pageName: `Project [${proj.name}] ${k.name}`,
-                passwordValue: '786' // Standard default password for dynamic views
-              });
-              passwordsUpdated = true;
-            }
-          });
-        });
-
-        if (passwordsUpdated) {
-          PortalDatabase.set('passwords', currentPasswords);
-        }
-
-        const resolvedPrayerTimings = PortalDatabase.get('prayer_timings', []);
-        const resolvedHistorySections = PortalDatabase.get('history_sections', []);
-        const resolvedActivities = PortalDatabase.get('activities', []);
-        const resolvedMapSettings = PortalDatabase.get('map_settings', { id: '1', iframeUrl: '', address: '' });
-        const resolvedAnnouncements = PortalDatabase.get('announcements', []);
-        const resolvedFunds = PortalDatabase.get('funds', []);
-        const resolvedMembers = PortalDatabase.get('members', []);
-        const resolvedTransactions = PortalDatabase.get('transactions', []);
-        const resolvedOthers = PortalDatabase.get('other_fund_entries', []);
-        const resolvedExpenses = PortalDatabase.get('expenses', []);
-        const resolvedCommitments = PortalDatabase.get('commitments', []);
-        const resolvedStaff = PortalDatabase.get('religious_staff', []);
-        const resolvedAdmins = PortalDatabase.get('administrators', []);
-        const resolvedAuditLogs = PortalDatabase.get('audit_logs', []);
-        const resolvedThemeId = PortalDatabase.get('current_theme_id', 'custom');
-
-        setPasswords(resolvedPasswords);
-        setPrayerTimings(resolvedPrayerTimings);
-        setHistorySections(resolvedHistorySections);
-        setActivities(resolvedActivities);
-        setMapSettings(resolvedMapSettings);
-        setAnnouncements(resolvedAnnouncements);
-        setFunds(resolvedFunds);
-        setMembers(resolvedMembers);
-        setTransactions(resolvedTransactions);
-        setOthers(resolvedOthers);
-        setExpenses(resolvedExpenses);
-        setProjects(resolvedProjects);
-        setCommitments(resolvedCommitments);
-        setReligiousStaff(resolvedStaff);
-        setAdministrators(resolvedAdmins);
-        setAuditLogs(resolvedAuditLogs);
-        setCurrentThemeId(resolvedThemeId);
-        setThemeTrigger(prev => prev + 1);
-        
-        setCloudSyncState('synced');
-      } catch (error) {
-        console.error('Firebase cloud sync on startup failed:', error);
-        setCloudSyncState('error');
-      } finally {
-        setHasLoadedFromCloud(true);
+      if (passwordsUpdated) {
+        PortalDatabase.set('passwords', currentPasswords);
       }
 
-      // Now subscribe to real-time updates for any changes made on other devices/accounts
-      unsubscribe = subscribeToCloudChanges(
-        (key, data, updatedAt) => {
-          const localValStr = localStorage.getItem(`masjid_habib_${key}`);
-          let isDifferent = true;
-          if (localValStr !== null) {
-            try {
-              const localVal = JSON.parse(localValStr);
-              if (isDeepEqual(localVal, data)) {
-                isDifferent = false;
-              }
-            } catch (e) {}
-          }
-          
-          if (isDifferent) {
-            localStorage.setItem(`masjid_habib_${key}`, JSON.stringify(data));
-            localStorage.setItem(`masjid_habib_time_${key}`, updatedAt.toString());
-            
-            switch (key) {
-              case 'passwords':
-                setPasswords(data);
-                break;
-              case 'prayer_timings':
-                setPrayerTimings(data);
-                break;
-              case 'history_sections':
-                setHistorySections(data);
-                break;
-              case 'activities':
-                setActivities(data);
-                break;
-              case 'map_settings':
-                setMapSettings(data);
-                break;
-              case 'announcements':
-                setAnnouncements(data);
-                break;
-              case 'funds':
-                setFunds(data);
-                break;
-              case 'members':
-                setMembers(data);
-                break;
-              case 'transactions':
-                setTransactions(data);
-                break;
-              case 'other_fund_entries':
-                setOthers(data);
-                break;
-              case 'expenses':
-                setExpenses(data);
-                break;
-              case 'projects':
-                setProjects(data);
-                break;
-              case 'commitments':
-                setCommitments(data);
-                break;
-              case 'religious_staff':
-                setReligiousStaff(data);
-                break;
-              case 'administrators':
-                setAdministrators(data);
-                break;
-              case 'audit_logs':
-                setAuditLogs(data);
-                break;
-              case 'current_theme_id':
-                setCurrentThemeId(data);
-                setThemeTrigger(prev => prev + 1);
-                break;
-              case 'custom_theme_colors':
-              case 'custom_bg_image':
-              case 'custom_bg_opacity':
-                setThemeTrigger(prev => prev + 1);
-                break;
-              case 'section_bg_settings':
-                setSectionBgSettings(data);
-                break;
-              case 'section_custom_colors':
-                setSectionColors(data);
-                break;
-              default:
-                break;
-            }
-          }
-        },
-        (error) => {
-          console.error('Real-time sync subscription error:', error);
-        }
-      );
+      const resolvedPrayerTimings = PortalDatabase.get('prayer_timings', []);
+      const resolvedHistorySections = PortalDatabase.get('history_sections', []);
+      const resolvedActivities = PortalDatabase.get('activities', []);
+      const resolvedMapSettings = PortalDatabase.get('map_settings', { id: '1', iframeUrl: '', address: '' });
+      const resolvedAnnouncements = PortalDatabase.get('announcements', []);
+      const resolvedFunds = PortalDatabase.get('funds', []);
+      const resolvedMembers = PortalDatabase.get('members', []);
+      const resolvedTransactions = PortalDatabase.get('transactions', []);
+      const resolvedOthers = PortalDatabase.get('other_fund_entries', []);
+      const resolvedCommitments = PortalDatabase.get('commitments', []);
+      const resolvedStaff = PortalDatabase.get('religious_staff', []);
+      const resolvedAdmins = PortalDatabase.get('administrators', []);
+      const resolvedAuditLogs = PortalDatabase.get('audit_logs', []);
+      const resolvedThemeId = PortalDatabase.get('current_theme_id', 'custom');
+
+      setPasswords(PortalDatabase.get('passwords', []));
+      setPrayerTimings(resolvedPrayerTimings);
+      setHistorySections(resolvedHistorySections);
+      setActivities(resolvedActivities);
+      setMapSettings(resolvedMapSettings);
+      setAnnouncements(resolvedAnnouncements);
+      setFunds(resolvedFunds);
+      setMembers(resolvedMembers);
+      setTransactions(resolvedTransactions);
+      setOthers(resolvedOthers);
+      setProjects(resolvedProjects);
+      setCommitments(resolvedCommitments);
+      setReligiousStaff(resolvedStaff);
+      setAdministrators(resolvedAdmins);
+      setAuditLogs(resolvedAuditLogs);
+      setCurrentThemeId(resolvedThemeId);
+      setThemeTrigger(prev => prev + 1);
+    } catch (error) {
+      console.error('Local database hydration failed:', error);
     }
-
-    loadCloudData();
-
-    return () => {
-      if (unsubscribe) {
-        unsubscribe();
-      }
-    };
   }, []);
-
-  // Listen for background auto-save sync state updates
-  useEffect(() => {
-    const handleStatusChange = (e: Event) => {
-      const customEvent = e as CustomEvent<'synced' | 'syncing' | 'error' | 'idle'>;
-      setCloudSyncState(customEvent.detail);
-    };
-    window.addEventListener('cloud-sync-status', handleStatusChange);
-    return () => {
-      window.removeEventListener('cloud-sync-status', handleStatusChange);
-    };
-  }, []);
-
   // Administrative Audit logging tracer
   const logAudit = (
     action: AuditLog['action'], 
@@ -752,70 +549,6 @@ export default function App() {
     const updated = [...auditLogs, freshLog];
     setAuditLogs(updated);
     PortalDatabase.set('audit_logs', updated);
-  };
-
-  const forceCloudSync = async (): Promise<{ success: boolean; message: string }> => {
-    setCloudSyncState('syncing');
-    clearCloudBypass();
-    try {
-      const cloudData = await restoreAllFromCloud();
-      
-      const SYNC_KEYS = [
-        'passwords', 'prayer_timings', 'history_sections', 'activities', 
-        'map_settings', 'announcements', 'funds', 'members', 'transactions', 
-        'other_fund_entries', 'expenses', 'projects', 'audit_logs', 'commitments',
-        'religious_staff', 'administrators'
-      ];
-
-      const forcePromises = [];
-      for (const key of SYNC_KEYS) {
-        const cloudItem = cloudData[key];
-        const cloudTime = cloudItem?.updatedAt || 0;
-
-        if (cloudItem) {
-          localStorage.setItem(`masjid_habib_${key}`, JSON.stringify(cloudItem.data));
-          localStorage.setItem(`masjid_habib_time_${key}`, cloudTime.toString());
-        } else {
-          const localValStr = localStorage.getItem(`masjid_habib_${key}`);
-          if (localValStr) {
-            try {
-              const parsed = JSON.parse(localValStr);
-              forcePromises.push(saveToCloud(key, parsed, true));
-            } catch (e) {
-              console.error(`Failed to push key ${key} to cloud during force sync:`, e);
-            }
-          }
-        }
-      }
-      if (forcePromises.length > 0) {
-        await Promise.all(forcePromises);
-      }
-
-      // Re-hydrate React states
-      setPasswords(PortalDatabase.get('passwords', []));
-      setPrayerTimings(PortalDatabase.get('prayer_timings', []));
-      setHistorySections(PortalDatabase.get('history_sections', []));
-      setActivities(PortalDatabase.get('activities', []));
-      setMapSettings(PortalDatabase.get('map_settings', { id: '1', iframeUrl: '', address: '' }));
-      setAnnouncements(PortalDatabase.get('announcements', []));
-      setFunds(PortalDatabase.get('funds', []));
-      setMembers(PortalDatabase.get('members', []));
-      setTransactions(PortalDatabase.get('transactions', []));
-      setOthers(PortalDatabase.get('other_fund_entries', []));
-      setExpenses(PortalDatabase.get('expenses', []));
-      setProjects(PortalDatabase.get('projects', []));
-      setCommitments(PortalDatabase.get('commitments', []));
-      setReligiousStaff(PortalDatabase.get('religious_staff', []));
-      setAdministrators(PortalDatabase.get('administrators', []));
-      setAuditLogs(PortalDatabase.get('audit_logs', []));
-
-      setCloudSyncState('synced');
-      return { success: true, message: 'All records (including updated passwords) have been perfectly synchronized with the cloud database!' };
-    } catch (error: any) {
-      console.error('Force cloud sync failed:', error);
-      setCloudSyncState('error');
-      throw error;
-    }
   };
 
   // State Routing: 'gateway' | 'public' | 'admin' | 'fund_details'
@@ -883,27 +616,270 @@ export default function App() {
     }
   };
 
-  // Admin Verification logic inside Gateway Page
+  // Server-side administrator authentication
   const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [adminUsernameInput, setAdminUsernameInput] = useState('');
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminError, setAdminError] = useState('');
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+  const [isAdminAuthLoading, setIsAdminAuthLoading] = useState(true);
+  const [isAdminLoginLoading, setIsAdminLoginLoading] = useState(false);
 
-  const handleAdminAuth = (e: React.FormEvent) => {
+  useEffect(() => {
+    let active = true;
+
+    fetch('/api/auth/me', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+      .then(async (response) => {
+        if (!active) return;
+        if (response.ok) {
+          const data = await response.json();
+          if (active) setIsAdminAuthenticated(data.authenticated === true);
+        } else if (response.status === 401) {
+          setIsAdminAuthenticated(false);
+        }
+      })
+      .catch(() => {
+        if (active) setIsAdminAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setIsAdminAuthLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Load financial expenses only after the server confirms an administrator session.
+  useEffect(() => {
+    let active = true;
+
+    if (isAdminAuthLoading) {
+      return () => {
+        active = false;
+      };
+    }
+
+    if (!isAdminAuthenticated) {
+      setExpenses([]);
+      return () => {
+        active = false;
+      };
+    }
+
+    // Never keep previously loaded financial data while a fresh request is pending.
+    setExpenses([]);
+
+    fetch('/api/admin/expenses', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+
+        if (!active) return;
+
+        if (response.status === 401) {
+          setExpenses([]);
+          setIsAdminAuthenticated(false);
+          return;
+        }
+
+        if (
+          !response.ok ||
+          data.success !== true ||
+          !Array.isArray(data.expenses)
+        ) {
+          throw new Error('Unable to load administrator expenses.');
+        }
+
+        setExpenses(data.expenses);
+      })
+      .catch((error) => {
+        if (!active) return;
+
+        setExpenses([]);
+        console.error('Admin expenses loading failed:', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isAdminAuthLoading, isAdminAuthenticated]);
+  // Load public settings for visitors and complete settings for authenticated administrators.
+  useEffect(() => {
+    let active = true;
+
+    if (isAdminAuthLoading) {
+      return () => {
+        active = false;
+      };
+    }
+
+    const endpoint = isAdminAuthenticated
+      ? "/api/admin/settings"
+      : "/api/public/site-data";
+
+    fetch(endpoint, {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+
+        if (!active) return;
+
+        if (response.status === 401 && isAdminAuthenticated) {
+          setIsAdminAuthenticated(false);
+          return;
+        }
+
+        if (!response.ok || data.success !== true) {
+          throw new Error("Unable to load website settings.");
+        }
+
+        const source = isAdminAuthenticated ? data.settings : data;
+
+        if (!source || typeof source !== "object") {
+          throw new Error("Invalid website settings response.");
+        }
+
+        const prayers = isAdminAuthenticated
+          ? source.prayer_timings
+          : source.prayerTimings;
+
+        const history = isAdminAuthenticated
+          ? source.history_sections
+          : source.historySections;
+
+        const map = isAdminAuthenticated
+          ? source.map_settings
+          : source.mapSettings;
+
+        if (Array.isArray(prayers)) {
+          setPrayerTimings(prayers);
+        }
+
+        if (Array.isArray(source.announcements)) {
+          setAnnouncements(source.announcements);
+        }
+
+        if (Array.isArray(history)) {
+          setHistorySections(history);
+        }
+
+        if (Array.isArray(source.activities)) {
+          setActivities(source.activities);
+        }
+
+        if (map && typeof map === "object" && !Array.isArray(map)) {
+          setMapSettings(map);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          console.error("Website settings loading failed:", error);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isAdminAuthLoading, isAdminAuthenticated]);
+  const handleAdminAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    const adminPassObj = passwords.find(p => p.id === 'admin_dashboard');
-    const systemAdminPass = adminPassObj ? adminPassObj.passwordValue : 'habib786';
+    if (isAdminLoginLoading) return;
 
-    if (adminPasswordInput === systemAdminPass) {
+    setIsAdminLoginLoading(true);
+    setAdminError('');
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: adminUsernameInput,
+          password: adminPasswordInput,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || data.success !== true) {
+        setAdminError(
+          typeof data.error === 'string'
+            ? data.error
+            : 'Login failed. Please try again.'
+        );
+        return;
+      }
+
+      setIsAdminAuthenticated(true);
       setViewState('admin');
+      setAdminUsernameInput('');
       setAdminPasswordInput('');
       setAdminError('');
       setShowAdminLogin(false);
       logAudit('PASSWORD_CHANGE', 'Portal Admin Verification', 'admin_console', 'Verified', 'Access Approved');
-    } else {
-      setAdminError('Aap ne password ghalat enter kiya hai dubara koshish karen, agar aap administration me se hain. Agar nahi to aap ke liye ye data nahi hai.');
+    } catch {
+      setAdminError('Server se connection nahi ho saka. Please dobara try karein.');
+    } finally {
+      setIsAdminLoginLoading(false);
     }
   };
 
+  const handleAdminLogout = async () => {
+    try {
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+
+      if (!response.ok) {
+        setAdminError('Logout complete nahi hua. Please dobara try karein.');
+        return;
+      }
+
+      setIsAdminAuthenticated(false);
+      setAdminUsernameInput('');
+      setAdminPasswordInput('');
+      setAdminError('');
+      setAdminLedgerMode(false);
+      setSelectedFund(null);
+      setViewState('gateway');
+    } catch {
+      setAdminError('Server se connection nahi ho saka. Logout verify nahi hua.');
+    }
+  };
+
+  useEffect(() => {
+    if (
+      !isAdminAuthLoading &&
+      !isAdminAuthenticated &&
+      (viewState === 'admin' || (viewState === 'fund_details' && adminLedgerMode))
+    ) {
+      setViewState('gateway');
+      setAdminLedgerMode(false);
+      setSelectedFund(null);
+    }
+  }, [isAdminAuthLoading, isAdminAuthenticated, viewState, adminLedgerMode]);
+  const openAdminAccess = () => {
+    if (isAdminAuthenticated) {
+      setViewState('admin');
+    } else {
+      setAdminError('');
+      setShowAdminLogin(true);
+    }
+  };
   const routeToFundDetails = (f: FundModule) => {
     setSelectedFund(f);
     setAdminLedgerMode(false);
@@ -998,7 +974,7 @@ export default function App() {
               
               {/* Sacred Calligraphy Header */}
               <div className="text-amber-400 font-serif text-lg md:text-xl tracking-widest opacity-95 mb-4 select-none drop-shadow-sm">
-                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                Ø¨ÙØ³Ù’Ù…Ù Ø§Ù„Ù„ÙŽÙ‘Ù‡Ù Ø§Ù„Ø±ÙŽÙ‘Ø­Ù’Ù…ÙŽÙ°Ù†Ù Ø§Ù„Ø±ÙŽÙ‘Ø­ÙÙŠÙ…Ù
               </div>
 
               {/* Official Mosque Logo on Landing page */}
@@ -1021,8 +997,8 @@ export default function App() {
               {/* Dedicated Title Reveal (Staggered Animation 4) */}
               <div className="mb-4">
                 <div className="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[11px] font-button font-bold uppercase tracking-widest shadow-inner mb-3">
-                  <span>جامع مسجد الحبیب نورانی</span>
-                  <span className="text-amber-400 text-xs">✦</span>
+                  <span>Ø¬Ø§Ù…Ø¹ Ù…Ø³Ø¬Ø¯ Ø§Ù„Ø­Ø¨ÛŒØ¨ Ù†ÙˆØ±Ø§Ù†ÛŒ</span>
+                  <span className="text-amber-400 text-xs">âœ¦</span>
                   <span>Wah Cantt</span>
                 </div>
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-extrabold tracking-tight uppercase leading-none text-gradient-luxury drop-shadow-md">
@@ -1052,7 +1028,7 @@ export default function App() {
                 {/* Administration entrance with padlock validation */}
                 <div className="flex flex-col items-center">
                   <MagneticButton 
-                    onClick={() => setShowAdminLogin(true)}
+                    onClick={openAdminAccess}
                     className="w-60 glass-panel border border-pine-border hover:border-amber-500/60 hover:shadow-[0_0_25px_rgba(245,158,11,0.25)] text-white font-bold"
                   >
                     Enter as Admin
@@ -1067,7 +1043,7 @@ export default function App() {
               {/* Small credits footer */}
               <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
                 <span className="text-[10px] font-mono text-pine-text-muted select-none">
-                  Wah Cantt • Pakistan
+                  Wah Cantt â€¢ Pakistan
                 </span>
               </div>
             </div>
@@ -1118,21 +1094,7 @@ export default function App() {
 
                   {/* Desktop Action Buttons */}
                   <div className="hidden md:flex items-center gap-2">
-                    {cloudSyncState === 'syncing' && (
-                      <span className="inline-flex items-center gap-1 text-[9px] uppercase font-bold text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-md border border-sky-500/20">
-                        <RefreshCw className="w-3 h-3 animate-spin" /> Syncing Cloud...
-                      </span>
-                    )}
-                    {cloudSyncState === 'synced' && (
-                      <span className="inline-flex items-center gap-1.5 text-[9px] uppercase font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">
-                        <Cloud className="w-3 h-3 text-emerald-400" /> Cloud Synced
-                      </span>
-                    )}
-                    {cloudSyncState === 'error' && (
-                      <span className="inline-flex items-center gap-1.5 text-[9px] uppercase font-bold text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-md border border-rose-500/20">
-                        <Cloud className="w-3 h-3 text-rose-400" /> Sync Failed
-                      </span>
-                    )}
+
                     <button 
                       onClick={() => setViewState('gateway')}
                       className="border border-pine-border text-[10px] font-button uppercase tracking-wider text-white hover:bg-pine-hover px-3.5 py-1.5 rounded-md cursor-pointer"
@@ -1140,7 +1102,7 @@ export default function App() {
                       Log Out
                     </button>
                     <button 
-                      onClick={() => setShowAdminLogin(true)}
+                      onClick={openAdminAccess}
                       className="bg-pine-btn hover:bg-pine-btn-hover text-[10px] text-white font-button uppercase tracking-wider px-3.5 py-1.5 rounded-md flex items-center gap-1"
                     >
                       <Lock className="w-3 h-3 text-pine-success" /> Admin Room
@@ -1179,7 +1141,7 @@ export default function App() {
                         Log Out
                       </button>
                       <button 
-                        onClick={() => { setShowAdminLogin(true); setMobileMenuOpen(false); }}
+                        onClick={() => { openAdminAccess(); setMobileMenuOpen(false); }}
                         className="w-full text-center bg-pine-btn hover:bg-pine-btn-hover text-[10px] text-white font-button uppercase tracking-wider py-2.5 rounded-md flex items-center justify-center gap-1"
                       >
                         <Lock className="w-3 h-3 text-pine-success" /> Admin Room
@@ -1211,12 +1173,12 @@ export default function App() {
                         <div className="lg:col-span-7 text-center lg:text-left space-y-4">
                           {/* Sacred Calligraphy Header */}
                           <div className="text-amber-400 font-serif text-base md:text-lg tracking-widest opacity-95 select-none drop-shadow-sm">
-                            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                            Ø¨ÙØ³Ù’Ù…Ù Ø§Ù„Ù„ÙŽÙ‘Ù‡Ù Ø§Ù„Ø±ÙŽÙ‘Ø­Ù’Ù…ÙŽÙ°Ù†Ù Ø§Ù„Ø±ÙŽÙ‘Ø­ÙÙŠÙ…Ù
                           </div>
 
                           <div className="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[11px] font-button font-bold uppercase tracking-widest shadow-inner">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                            <span>Markazi Jamia Masjid • Masjid Al-Habib Noorani</span>
+                            <span>Markazi Jamia Masjid â€¢ Masjid Al-Habib Noorani</span>
                           </div>
                           
                           <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-extrabold uppercase tracking-tight leading-none pt-2 text-gradient-luxury drop-shadow-md">
@@ -1285,12 +1247,12 @@ export default function App() {
                       <div className="max-w-4xl mx-auto text-center space-y-6 py-8">
                         {/* Sacred Calligraphy Header */}
                         <div className="text-amber-400 font-serif text-base md:text-lg tracking-widest opacity-95 select-none drop-shadow-sm mb-2">
-                          بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                          Ø¨ÙØ³Ù’Ù…Ù Ø§Ù„Ù„ÙŽÙ‘Ù‡Ù Ø§Ù„Ø±ÙŽÙ‘Ø­Ù’Ù…ÙŽÙ°Ù†Ù Ø§Ù„Ø±ÙŽÙ‘Ø­ÙÙŠÙ…Ù
                         </div>
 
                         <div className="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[11px] font-button font-bold uppercase tracking-widest shadow-inner">
                           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span>Markazi Jamia Masjid • Masjid Al-Habib Noorani</span>
+                          <span>Markazi Jamia Masjid â€¢ Masjid Al-Habib Noorani</span>
                         </div>
                         
                         <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-extrabold uppercase tracking-tight leading-none pt-2 text-gradient-luxury drop-shadow-md">
@@ -1594,7 +1556,7 @@ export default function App() {
                   />
                   <div>
                     <span className="font-heading font-bold text-white uppercase block">Masjid Al-Habib Noorani</span>
-                    <span className="text-[10px] block">Bahtar Morr • Wah Cantt • Punjab • Pakistan</span>
+                    <span className="text-[10px] block">Bahtar Morr â€¢ Wah Cantt â€¢ Punjab â€¢ Pakistan</span>
                   </div>
                 </div>
 
@@ -1604,7 +1566,7 @@ export default function App() {
                 </div>
 
                 <div className="font-mono text-[10px]">
-                  © 2026 Masjid Al-Habib Noorani. All Rights Reserved.
+                  Â© 2026 Masjid Al-Habib Noorani. All Rights Reserved.
                 </div>
               </div>
             </footer>
@@ -1625,7 +1587,7 @@ export default function App() {
         )}
 
         {/* VIEW 3: FINANCIAL SUBVIEWS REGISTER */}
-        {viewState === 'fund_details' && selectedFund && (
+        {viewState === 'fund_details' && selectedFund && (!adminLedgerMode || isAdminAuthenticated) && (
           <motion.div
             key="fund_details"
             initial={{ opacity: 0, x: 20 }}
@@ -1661,7 +1623,7 @@ export default function App() {
         )}
 
         {/* VIEW 4: ADMINISTRATIVE CONSOLE */}
-        {viewState === 'admin' && (
+        {viewState === 'admin' && isAdminAuthenticated && (
           <motion.div
             key="admin"
             initial={{ opacity: 0, y: -20 }}
@@ -1669,7 +1631,7 @@ export default function App() {
             exit={{ opacity: 0, y: 20 }}
           >
             <AdminPortal
-              onLogout={() => setViewState('gateway')}
+              onLogout={handleAdminLogout}
               onBackToPublic={() => setViewState('public')}
               onOpenFundInAdminRoom={(f) => {
                 setSelectedFund(f);
@@ -1711,8 +1673,6 @@ export default function App() {
               setReligiousStaff={setReligiousStaff}
               currentThemeId={currentThemeId}
               onThemeChange={handleThemeChange}
-              cloudSyncState={cloudSyncState}
-              forceCloudSync={forceCloudSync}
             />
           </motion.div>
         )}
@@ -1735,14 +1695,27 @@ export default function App() {
 
             <form onSubmit={handleAdminAuth} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-button text-pine-text-body uppercase tracking-widest mb-1">Enter Password</label>
+                <label className="block text-[10px] font-button text-pine-text-body uppercase tracking-widest mb-1">Username</label>
+                <input
+                  type="text"
+                  required
+                  autoComplete="username"
+                  value={adminUsernameInput}
+                  onChange={(e) => setAdminUsernameInput(e.target.value)}
+                  placeholder="Enter admin username"
+                  autoFocus
+                  className="w-full bg-pine-bar/60 border border-pine-border rounded-lg py-2 px-3 text-center text-white text-sm placeholder-pine-text-muted/20 focus:outline-none focus:border-pine-btn"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-button text-pine-text-body uppercase tracking-widest mb-1">Password</label>
                 <input
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={adminPasswordInput}
                   onChange={(e) => setAdminPasswordInput(e.target.value)}
-                  placeholder="••••••"
-                  autoFocus
+                  placeholder="Enter admin password"
                   className="w-full bg-pine-bar/60 border border-pine-border rounded-lg py-2 px-3 text-center text-white text-sm tracking-widest placeholder-pine-text-muted/20 focus:outline-none focus:border-pine-btn"
                 />
               </div>
@@ -1754,16 +1727,23 @@ export default function App() {
               <div className="flex gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAdminLogin(false)}
-                  className="w-1/2 py-2 rounded-lg border border-pine-border text-[11px] font-button text-pine-text-body uppercase hover:bg-pine-hover/15"
+                  disabled={isAdminLoginLoading}
+                  onClick={() => {
+                    setShowAdminLogin(false);
+                    setAdminUsernameInput('');
+                    setAdminPasswordInput('');
+                    setAdminError('');
+                  }}
+                  className="w-1/2 py-2 rounded-lg border border-pine-border text-[11px] font-button text-pine-text-body uppercase hover:bg-pine-hover/15 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="w-1/2 py-2 rounded-lg bg-pine-btn hover:bg-pine-btn-hover text-white text-[11px] font-button uppercase"
+                  disabled={isAdminLoginLoading}
+                  className="w-1/2 py-2 rounded-lg bg-pine-btn hover:bg-pine-btn-hover text-white text-[11px] font-button uppercase disabled:opacity-50"
                 >
-                  Verify Key
+                  {isAdminLoginLoading ? 'Verifying...' : 'Verify Login'}
                 </button>
               </div>
             </form>
@@ -1854,7 +1834,7 @@ export default function App() {
                   setViewState('public');
                 }
               } else if (viewState === 'admin') {
-                setViewState('gateway');
+                handleAdminLogout();
               } else if (viewState === 'public') {
                 setViewState('gateway');
               }
@@ -1862,8 +1842,8 @@ export default function App() {
             className="flex items-center gap-2 bg-gradient-to-r from-emerald-850 to-teal-800 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold uppercase px-5 py-3.5 rounded-full shadow-2xl border-2 border-amber-500/60 transition-all hover:scale-105 active:scale-95 cursor-pointer text-xs tracking-wider animate-fadeIn"
             title="Pichlay page par wapis jayen / Go Back"
           >
-            <span className="text-sm font-black text-amber-400">←</span>
-            <span className="text-white drop-shadow">Pichla Page / واپس آئیں</span>
+            <span className="text-sm font-black text-amber-400">â†</span>
+            <span className="text-white drop-shadow">Pichla Page / ÙˆØ§Ù¾Ø³ Ø¢Ø¦ÛŒÚº</span>
           </button>
         </div>
       )}
@@ -1871,3 +1851,4 @@ export default function App() {
     </ToastProvider>
   );
 }
+

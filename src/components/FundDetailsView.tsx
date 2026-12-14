@@ -4,8 +4,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { 
-  FundModule, FundMember, FundMemberTransaction, OtherFundEntry, Expense, 
+import {
+  FundModule, FundMember, FundMemberTransaction, OtherFundEntry, Expense,
   ProtectedPagePassword, Project, Administrator, AuditLog, resolveImageUrl, formatDateStr, formatDateTimeStr, toHtmlDateValue, parseDateToTimestamp, Commitment
 } from '../types';
 import { GREGORIAN_MONTHS, ISLAMIC_MONTHS, PortalDatabase } from '../data';
@@ -15,7 +15,7 @@ import MagneticButton from './MagneticButton';
 import DateInput from './DateInput';
 import { useToast } from './Toast';
 // Removed ShopRentsLedger, ZakatLedger, and BazmCustomEventRegistry
-import { 
+import {
   Lock, Calendar, Users, DollarSign, ArrowLeft, Download, Printer, Sliders,
   Search, ShieldAlert, Plus, Edit, Trash, ChevronRight, User, Phone, CheckCircle, Info,
   Check, PlusCircle, Trash2, Edit2, Save, UserPlus, X, Building2, HeartHandshake, Award,
@@ -69,15 +69,15 @@ export const getFundOrgInfo = (fund?: { type?: string; name?: string } | null) =
       isProject: false,
       orgName: 'BAZM-E-RAZA',
       subOrgName: 'Bazm-e-Raza Islamic Welfare Trust',
-      tagline: 'Wah Cantt, Punjab, Pakistan • Markazi Idara',
+      tagline: 'Wah Cantt, Punjab, Pakistan â€¢ Markazi Idara',
       expensesReportTitle: 'BAZM-E-RAZA EXPENDITURES REPORT',
       expensesLabel: 'Bazm-e-Raza Expenses',
       expensesTableTitle: 'Bazm-e-Raza Expenses (Rs)',
-      commitmentsTitle: 'COMMITMENTS & PENDING DUES REPORT — BAZM-E-RAZA',
-      generalLedgerTitle: 'GENERAL REGISTRY LEDGER REPORT — BAZM-E-RAZA',
-      individualStatementTitle: 'INDIVIDUAL CONTRIBUTION STATEMENT — BAZM-E-RAZA',
-      othersTitle: 'OTHER GENERAL ACHIEVED DONATIONS REPORT — BAZM-E-RAZA',
-      portfolioTitle: 'FINANCIAL STATEMENT & LEDGER SUMMARY — BAZM-E-RAZA',
+      commitmentsTitle: 'COMMITMENTS & PENDING DUES REPORT â€” BAZM-E-RAZA',
+      generalLedgerTitle: 'GENERAL REGISTRY LEDGER REPORT â€” BAZM-E-RAZA',
+      individualStatementTitle: 'INDIVIDUAL CONTRIBUTION STATEMENT â€” BAZM-E-RAZA',
+      othersTitle: 'OTHER GENERAL ACHIEVED DONATIONS REPORT â€” BAZM-E-RAZA',
+      portfolioTitle: 'FINANCIAL STATEMENT & LEDGER SUMMARY â€” BAZM-E-RAZA',
       receiptHeader: 'Bazm-e-Raza Islamic Welfare Trust',
       badgeLabel: 'Bazm-e-Raza Official',
       noticeEntityName: 'Bazm-e-Raza Islamic Welfare Trust',
@@ -91,16 +91,16 @@ export const getFundOrgInfo = (fund?: { type?: string; name?: string } | null) =
       isBazm: false,
       isProject: true,
       orgName: projName.toUpperCase(),
-      subOrgName: `${projName} • Masjid Al-Habib Noorani`,
-      tagline: 'Wah Cantt, Punjab, Pakistan • Development Project',
+      subOrgName: `${projName} â€¢ Masjid Al-Habib Noorani`,
+      tagline: 'Wah Cantt, Punjab, Pakistan â€¢ Development Project',
       expensesReportTitle: `${projName.toUpperCase()} EXPENDITURES REPORT`,
       expensesLabel: 'Project Expenses',
       expensesTableTitle: `${projName} Expenses (Rs)`,
-      commitmentsTitle: `COMMITMENTS & PENDING DUES REPORT — ${projName.toUpperCase()}`,
-      generalLedgerTitle: `GENERAL REGISTRY LEDGER REPORT — ${projName.toUpperCase()}`,
-      individualStatementTitle: `INDIVIDUAL CONTRIBUTION STATEMENT — ${projName.toUpperCase()}`,
-      othersTitle: `OTHER GENERAL ACHIEVED DONATIONS REPORT — ${projName.toUpperCase()}`,
-      portfolioTitle: `FINANCIAL STATEMENT & LEDGER SUMMARY — ${projName.toUpperCase()}`,
+      commitmentsTitle: `COMMITMENTS & PENDING DUES REPORT â€” ${projName.toUpperCase()}`,
+      generalLedgerTitle: `GENERAL REGISTRY LEDGER REPORT â€” ${projName.toUpperCase()}`,
+      individualStatementTitle: `INDIVIDUAL CONTRIBUTION STATEMENT â€” ${projName.toUpperCase()}`,
+      othersTitle: `OTHER GENERAL ACHIEVED DONATIONS REPORT â€” ${projName.toUpperCase()}`,
+      portfolioTitle: `FINANCIAL STATEMENT & LEDGER SUMMARY â€” ${projName.toUpperCase()}`,
       receiptHeader: `${projName} Trust`,
       badgeLabel: 'Project Official',
       noticeEntityName: `${projName} Management Committee`,
@@ -113,15 +113,15 @@ export const getFundOrgInfo = (fund?: { type?: string; name?: string } | null) =
     isProject: false,
     orgName: 'MASJID AL-HABIB NOORANI',
     subOrgName: 'Masjid Al-Habib Noorani Community Trust',
-    tagline: 'Wah Cantt, Punjab, Pakistan • Markazi Masjid',
+    tagline: 'Wah Cantt, Punjab, Pakistan â€¢ Markazi Masjid',
     expensesReportTitle: 'MOSQUE EXPENDITURES REPORT',
     expensesLabel: 'Mosque Expenses',
     expensesTableTitle: 'Mosque Expenses (Rs)',
-    commitmentsTitle: 'COMMITMENTS & PENDING DUES REPORT — MASJID NOORANI',
-    generalLedgerTitle: 'GENERAL REGISTRY LEDGER REPORT — MASJID NOORANI',
-    individualStatementTitle: 'INDIVIDUAL CONTRIBUTION STATEMENT — MASJID NOORANI',
-    othersTitle: 'OTHER GENERAL ACHIEVED DONATIONS REPORT — MASJID NOORANI',
-    portfolioTitle: 'FINANCIAL STATEMENT & LEDGER SUMMARY — MASJID NOORANI',
+    commitmentsTitle: 'COMMITMENTS & PENDING DUES REPORT â€” MASJID NOORANI',
+    generalLedgerTitle: 'GENERAL REGISTRY LEDGER REPORT â€” MASJID NOORANI',
+    individualStatementTitle: 'INDIVIDUAL CONTRIBUTION STATEMENT â€” MASJID NOORANI',
+    othersTitle: 'OTHER GENERAL ACHIEVED DONATIONS REPORT â€” MASJID NOORANI',
+    portfolioTitle: 'FINANCIAL STATEMENT & LEDGER SUMMARY â€” MASJID NOORANI',
     receiptHeader: 'Masjid Al-Habib Noorani Community Trust',
     badgeLabel: 'Masjid Official',
     noticeEntityName: 'Masjid Al-Habib Noorani Community Trust',
@@ -209,7 +209,7 @@ const createPrintReportHtml = ({
       font-size: ${isLandscape ? '7.5pt' : '9pt'};
       line-height: 1.3;
     }
-    
+
     /* Top Sticky Action & Scale Bar for Mobile & Desktop */
     #report-toolbar {
       position: sticky;
@@ -420,7 +420,7 @@ const createPrintReportHtml = ({
 <body>
   <div id="report-toolbar" class="no-print">
     <div class="title-badge">
-      <span class="badge">📄 A4 Paper Layout (${isLandscape ? 'Landscape' : 'Portrait'})</span>
+      <span class="badge">ðŸ“„ A4 Paper Layout (${isLandscape ? 'Landscape' : 'Portrait'})</span>
       <div class="zoom-controls">
         <span>View:</span>
         <button type="button" class="zoom-btn" onclick="setZoom(1.0, this)">100%</button>
@@ -431,13 +431,13 @@ const createPrintReportHtml = ({
     </div>
     <div class="btn-group">
       <button type="button" class="action-btn btn-download" onclick="downloadReportPDF()">
-        📥 Download PDF (پی ڈی ایف ڈاؤن لوڈ)
+        ðŸ“¥ Download PDF (Ù¾ÛŒ ÚˆÛŒ Ø§ÛŒÙ ÚˆØ§Ø¤Ù† Ù„ÙˆÚˆ)
       </button>
       <button type="button" class="action-btn btn-print" onclick="window.print()">
-        🖨️ Print A4 Paper (پرنٹ کریں)
+        ðŸ–¨ï¸ Print A4 Paper (Ù¾Ø±Ù†Ù¹ Ú©Ø±ÛŒÚº)
       </button>
       <button type="button" class="action-btn btn-close" onclick="window.close()">
-        ✕ Close
+        âœ• Close
       </button>
     </div>
   </div>
@@ -489,7 +489,7 @@ const createPrintReportHtml = ({
       var oldTransform = element.style.transform;
       var oldMargin = element.style.marginBottom;
       var oldBoxShadow = element.style.boxShadow;
-      
+
       // Reset zoom transform for pristine unscaled PDF rendering
       element.style.transform = 'none';
       element.style.marginBottom = '0px';
@@ -624,43 +624,43 @@ export default function FundDetailsView({
     }
 
     const orgInfo = getFundOrgInfo(fund);
-    
+
     const contentHtml = `
   <div class="receipt-box" style="border: 3px double #000000; padding: 24px; border-radius: 8px; background: #ffffff;">
     <div style="border-bottom: 2px solid #000000; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
       <div>
         <h2 style="margin: 0; font-size: 16px; font-weight: 850; text-transform: uppercase; color: #000000;">${orgInfo.receiptHeader}</h2>
         <p style="margin: 2px 0 0; font-size: 10px; font-weight: bold; color: #000000;">Wah Cantt, Punjab, Pakistan</p>
-        <div style="font-size: 9px; color: #374151; margin-top: 1px;">Official Receipt • Tasdeeq Shuda Raseed</div>
+        <div style="font-size: 9px; color: #374151; margin-top: 1px;">Official Receipt â€¢ Tasdeeq Shuda Raseed</div>
       </div>
       <div style="text-align: right;">
         <span style="font-size: 9px; font-weight: bold; font-family: monospace; color: #000000;">Date: ${formatDateStr(receipt.paymentDate)}</span>
       </div>
     </div>
-    
+
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
       <div style="background: #f3f4f6; border: 1px solid #000000; padding: 12px; border-radius: 6px;">
         <div style="font-size: 8px; text-transform: uppercase; font-weight: 800; margin-bottom: 3px; color: #000000;">Received From (Mausool Kuninda)</div>
         <div style="font-size: 12px; font-weight: 700; color: #000000;">${receipt.memberName}</div>
         <div style="font-size: 9px; color: #374151; margin-top: 3px;">Phone: ${receipt.memberPhone || '-'}</div>
       </div>
-      
+
       <div style="background: #f3f4f6; border: 1px solid #000000; padding: 12px; border-radius: 6px;">
         <div style="font-size: 8px; text-transform: uppercase; font-weight: 800; margin-bottom: 3px; color: #000000;">Fund Allocation (Khata)</div>
         <div style="font-size: 12px; font-weight: 700; color: #000000;">${receipt.fundName}</div>
         <div style="font-size: 9px; color: #374151; margin-top: 3px;">Purpose: <strong style="color: #000000;">${receipt.monthKey}</strong></div>
       </div>
     </div>
-    
+
     <div style="background: #f3f4f6; border: 2px solid #000000; padding: 16px; border-radius: 6px; text-align: center; margin-bottom: 20px;">
       <div style="font-size: 9px; text-transform: uppercase; font-weight: 800; margin-bottom: 4px; color: #000000;">Total Cash Received (Mausool Shuda Raqam)</div>
       <div style="font-family: monospace; font-size: 26px; font-weight: 900; color: #000000;">${receipt.amount.toLocaleString()} Rs</div>
       <div style="font-size: 9px; font-style: italic; margin-top: 6px; background: #ffffff; padding: 3px 8px; border-radius: 4px; display: inline-block; border: 1px solid #000000; font-weight: bold; color: #000000;">Words: ${NumberToWords(receipt.amount)} Rupees Only</div>
     </div>
-    
+
     <div style="border-top: 1px dashed #000000; padding-top: 14px; display: flex; justify-content: space-between; align-items: flex-end;">
       <div style="font-size: 8.5px; color: #000000;">
-        <div style="font-weight: 800; margin-bottom: 2px;">✓ Digitally Authenticated Ledger</div>
+        <div style="font-weight: 800; margin-bottom: 2px;">âœ“ Digitally Authenticated Ledger</div>
         <span style="color: #374151; font-size: 7.5px;">Generated: ${formatDateTimeStr(new Date())}</span>
       </div>
       <div>
@@ -982,46 +982,46 @@ export default function FundDetailsView({
     <div class="watermark">
       <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 12h3v8h14v-8h3L12 2zm0 4.25c1.52.01 2.75 1.24 2.75 2.75 0 1.95-2.75 5.25-2.75 5.25S9.25 10.95 9.25 9c0-1.51 1.23-2.74 2.75-2.75z"/></svg>
     </div>
-    
+
     <div class="header">
       <div style="display: flex; align-items: center;">
         <div class="title-area">
           <h2>${getFundOrgInfo(fund).receiptHeader}</h2>
           <p>Wah Cantt, Punjab, Pakistan</p>
-          <div class="sub">Official Receipt • Tasdeeq Shuda Raseed</div>
+          <div class="sub">Official Receipt â€¢ Tasdeeq Shuda Raseed</div>
         </div>
       </div>
       <div class="ref-box">
         <span class="date-str">Date: ${formatDateStr(receipt.paymentDate)}</span>
       </div>
     </div>
-    
+
     <div class="grid">
       <div class="card">
         <div class="card-header">Received From (Mausool Kuninda)</div>
         <div class="card-title">${receipt.memberName}</div>
         <div class="card-desc">Phone: ${receipt.memberPhone || '-'}</div>
       </div>
-      
+
       <div class="card">
         <div class="card-header">Fund Allocation (Khata)</div>
         <div class="card-title">${receipt.fundName}</div>
         <div class="card-desc">Purpose: <strong>${receipt.monthKey}</strong></div>
       </div>
     </div>
-    
+
     <div class="amount-box">
       <div class="amount-title">Total Cash Received (Mausool Shuda Raqam)</div>
       <div class="amount-val">${receipt.amount.toLocaleString()} Rs</div>
       <div class="amount-words">Words: ${NumberToWords(receipt.amount)} Rupees Only</div>
     </div>
-    
+
     <div class="barcode-area">
     </div>
-    
+
     <div class="footer">
       <div class="legal">
-        <div style="font-weight: 700; color: #34d399; margin-bottom: 2px;">✓ Digitally Authenticated Ledger</div>
+        <div style="font-weight: 700; color: #34d399; margin-bottom: 2px;">âœ“ Digitally Authenticated Ledger</div>
         <span style="color: #9cb3af; font-size: 8px;">Generated: ${formatDateTimeStr(new Date())}</span>
       </div>
       <div style="display: flex; gap: 16px; align-items: flex-end;">
@@ -1234,11 +1234,11 @@ export default function FundDetailsView({
   return (
     <div className="min-h-screen bg-pine-bg text-pine-text-body py-8 pb-24 md:pb-12 px-3 sm:px-4 md:px-8 select-none relative z-10 font-sans">
       <div className="max-w-7xl mx-auto">
-        
+
         {/* Navigation title row - Dynamic Back actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6 border-b border-pine-border pb-4">
           {activeTab === 'landing' ? (
-            <button 
+            <button
               onClick={onBack}
               className="flex items-center gap-2 text-xs font-button uppercase tracking-wider text-pine-text-muted hover:text-white transition-colors duration-200 cursor-pointer"
               id="btn_fund_exit"
@@ -1246,7 +1246,7 @@ export default function FundDetailsView({
               <ArrowLeft className="w-4 h-4" /> Gateway Page
             </button>
           ) : (
-            <button 
+            <button
               onClick={() => {
                 setActiveTab('landing');
                 if (!isAdminView) {
@@ -1282,7 +1282,7 @@ export default function FundDetailsView({
         {activeTab !== 'landing' && !pendingTabChange && (
           <div className="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-3 font-sans animate-fade-in">
             <div className="bg-pine-bar/90 border border-pine-border/80 p-3.5 rounded-xl flex flex-col justify-between shadow-sm">
-              <span className="text-[10px] uppercase font-bold text-pine-text-muted tracking-wider">Net Balance (خالص میزان)</span>
+              <span className="text-[10px] uppercase font-bold text-pine-text-muted tracking-wider">Net Balance (Ø®Ø§Ù„Øµ Ù…ÛŒØ²Ø§Ù†)</span>
               <div className="mt-1.5 flex items-baseline gap-1">
                 <span className={`text-lg sm:text-xl font-mono font-bold ${getNetBalance() >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                   {getNetBalance().toLocaleString()}
@@ -1292,7 +1292,7 @@ export default function FundDetailsView({
             </div>
 
             <div className="bg-pine-bar/90 border border-pine-border/80 p-3.5 rounded-xl flex flex-col justify-between shadow-sm">
-              <span className="text-[10px] uppercase font-bold text-emerald-400/90 tracking-wider">Total Inflow (کل آمدن)</span>
+              <span className="text-[10px] uppercase font-bold text-emerald-400/90 tracking-wider">Total Inflow (Ú©Ù„ Ø¢Ù…Ø¯Ù†)</span>
               <div className="mt-1.5 flex items-baseline gap-1">
                 <span className="text-lg sm:text-xl font-mono font-bold text-emerald-400">
                   {getSumTotalAchieved().toLocaleString()}
@@ -1302,7 +1302,7 @@ export default function FundDetailsView({
             </div>
 
             <div className="bg-pine-bar/90 border border-pine-border/80 p-3.5 rounded-xl flex flex-col justify-between shadow-sm">
-              <span className="text-[10px] uppercase font-bold text-rose-400/90 tracking-wider">Total Expenses (کل خرچ)</span>
+              <span className="text-[10px] uppercase font-bold text-rose-400/90 tracking-wider">Total Expenses (Ú©Ù„ Ø®Ø±Ú†)</span>
               <div className="mt-1.5 flex items-baseline gap-1">
                 <span className="text-lg sm:text-xl font-mono font-bold text-rose-400">
                   {getExpensesSum().toLocaleString()}
@@ -1312,7 +1312,7 @@ export default function FundDetailsView({
             </div>
 
             <div className="bg-pine-bar/90 border border-pine-border/80 p-3.5 rounded-xl flex flex-col justify-between shadow-sm">
-              <span className="text-[10px] uppercase font-bold text-blue-400/90 tracking-wider">Total Donors (کل ممبران)</span>
+              <span className="text-[10px] uppercase font-bold text-blue-400/90 tracking-wider">Total Donors (Ú©Ù„ Ù…Ù…Ø¨Ø±Ø§Ù†)</span>
               <div className="mt-1.5 flex items-baseline gap-1">
                 <span className="text-lg sm:text-xl font-mono font-bold text-white">
                   {isFundAdminUnlocked ? (currentMembers.length + currentOthers.length) : currentMembers.length}
@@ -1335,7 +1335,7 @@ export default function FundDetailsView({
               <Building2 className="w-3.5 h-3.5" />
               <span>Dashboard</span>
             </button>
-            
+
             <button
               onClick={() => requestTabChange('portfolio')}
               className={`px-3 py-2 rounded-lg flex items-center gap-1.5 whitespace-nowrap transition-all font-semibold cursor-pointer ${
@@ -1475,7 +1475,7 @@ export default function FundDetailsView({
                     </p>
                   </div>
                 </div>
-                
+
                 <button
                   type="button"
                   onClick={() => {
@@ -1508,13 +1508,13 @@ export default function FundDetailsView({
                         type="password"
                         value={masterPassInput}
                         onChange={(e) => setMasterPassInput(e.target.value)}
-                        placeholder="••••••"
+                        placeholder="â€¢â€¢â€¢â€¢â€¢â€¢"
                         autoFocus
                         className="w-full bg-pine-bar border border-pine-border rounded-lg py-2.5 px-3 font-mono text-center text-white focus:outline-none focus:border-pine-btn"
                       />
                     </div>
                     {masterError && <p className="text-xs text-pine-error font-medium text-center text-red-400">{masterError}</p>}
-                    
+
                     <div className="flex gap-3 pt-2">
                       <button
                         type="button"
@@ -1542,7 +1542,7 @@ export default function FundDetailsView({
             {/* Folder Launcher Hub - EXACTLY 5 Premium Styled Buttons */}
             <div className="space-y-4 pt-4">
               <div className="border-b border-pine-border/40 pb-2">
-                <h3 className="text-xs uppercase font-extrabold tracking-widest text-pine-text-heading">📋 Portal Exploration Selector Index</h3>
+                <h3 className="text-xs uppercase font-extrabold tracking-widest text-pine-text-heading">ðŸ“‹ Portal Exploration Selector Index</h3>
                 <p className="text-[11px] text-pine-text-muted mt-0.5 font-sans">Access specific audited document pages directly below.</p>
               </div>
 
@@ -1560,7 +1560,7 @@ export default function FundDetailsView({
                     </span>
                   </div>
                   <div>
-                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">1. 👨‍💼 Committee & Administrators</h4>
+                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">1. ðŸ‘¨â€ðŸ’¼ Committee & Administrators</h4>
                     <p className="text-[10px] text-pine-text-muted mt-1 leading-relaxed">Board of Trustees rosters and Islamic compliance statements.</p>
                   </div>
                 </button>
@@ -1580,7 +1580,7 @@ export default function FundDetailsView({
                     )}
                   </div>
                   <div>
-                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">2. 📊 Analytical Portfolio</h4>
+                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">2. ðŸ“Š Analytical Portfolio</h4>
                     <p className="text-[10px] text-pine-text-muted mt-1 leading-relaxed">Audited ratios, comparative category trend charts, and asset portfolios.</p>
                   </div>
                 </button>
@@ -1600,7 +1600,7 @@ export default function FundDetailsView({
                     )}
                   </div>
                   <div>
-                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">3. 📅 Monthly Register</h4>
+                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">3. ðŸ“… Monthly Register</h4>
                     <p className="text-[10px] text-pine-text-muted mt-1 leading-relaxed">Real-time spreadsheets and monthly member statements.</p>
                   </div>
                 </button>
@@ -1620,7 +1620,7 @@ export default function FundDetailsView({
                     )}
                   </div>
                   <div>
-                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">4. 📦 Other Donations</h4>
+                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">4. ðŸ“¦ Other Donations</h4>
                     <p className="text-[10px] text-pine-text-muted mt-1 leading-relaxed">Handloose collections and second charity registries.</p>
                   </div>
                 </button>
@@ -1640,7 +1640,7 @@ export default function FundDetailsView({
                     )}
                   </div>
                   <div>
-                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">5. 📉 Expenses</h4>
+                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">5. ðŸ“‰ Expenses</h4>
                     <p className="text-[10px] text-pine-text-muted mt-1 leading-relaxed">Verified spending journals and invoices itemizations.</p>
                   </div>
                 </button>
@@ -1660,7 +1660,7 @@ export default function FundDetailsView({
                     )}
                   </div>
                   <div>
-                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">6. 🤝 Commitments</h4>
+                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">6. ðŸ¤ Commitments</h4>
                     <p className="text-[10px] text-pine-text-muted mt-1 leading-relaxed">Remaining amounts & pending contributions from members.</p>
                   </div>
                 </button>
@@ -1713,14 +1713,14 @@ export default function FundDetailsView({
                   return (
                     <TiltCard key={adm.id} className="bg-gradient-to-b from-pine-card/50 to-pine-bar/60 border border-pine-border/40 hover:border-amber-500/50 transition-all p-6 flex flex-col items-center text-center">
                       <div className="relative mb-4">
-                        <div 
+                        <div
                           onClick={() => resolvedImg && setSelectedImage(resolvedImg)}
                           className={`w-full max-w-[260px] sm:max-w-[320px] aspect-square rounded-2xl overflow-hidden border-2 border-amber-500/60 shadow-lg bg-pine-bg/50 flex items-center justify-center transition-all duration-300 hover:scale-105 hover:border-amber-400 ${resolvedImg ? 'cursor-pointer' : ''}`}
                         >
                           {resolvedImg ? (
-                            <img 
-                              src={resolvedImg} 
-                              alt={adm.name} 
+                            <img
+                              src={resolvedImg}
+                              alt={adm.name}
                               className="w-full h-full object-cover"
                               referrerPolicy="no-referrer"
                               onError={(e) => {
@@ -1737,11 +1737,11 @@ export default function FundDetailsView({
 
                       <h3 className="text-lg font-heading font-extrabold text-white">{adm.name}</h3>
                       <p className="text-xs font-semibold text-amber-400 mt-1 uppercase tracking-wider font-button">{adm.position}</p>
-                      
+
                       {adm.phone && (
                         <div className="mt-4 pt-3 border-t border-pine-border/30 w-full flex items-center justify-center gap-2 text-xs text-pine-text-body">
                           <span className="text-pine-text-muted">Raabta / Phone:</span>
-                          <a 
+                          <a
                             href={`tel:${adm.phone}`}
                             className="font-mono text-white hover:text-amber-400 font-semibold transition-colors bg-pine-bg/40 px-2.5 py-1 rounded border border-pine-border/20"
                           >
@@ -1795,7 +1795,7 @@ export default function FundDetailsView({
                   )}
                 </select>
                 <div className="relative inline-block text-left">
-                  <button 
+                  <button
                     onClick={() => setIsPrintDropdownOpen(!isPrintDropdownOpen)}
                     className="flex items-center gap-1.5 bg-pine-btn hover:bg-pine-btn-hover text-white text-xs font-button uppercase py-1.5 px-3 rounded-lg transition-colors"
                   >
@@ -1805,15 +1805,15 @@ export default function FundDetailsView({
                   {isPrintDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-72 bg-pine-bar border border-pine-border rounded-lg shadow-xl z-50 overflow-hidden font-sans">
                       <div className="px-3 py-2 border-b border-pine-border bg-black/20 text-[10px] text-pine-text-muted uppercase font-bold tracking-wider">
-                        Select Print Format / رپورٹ فارمیٹ:
+                        Select Print Format / Ø±Ù¾ÙˆØ±Ù¹ ÙØ§Ø±Ù…ÛŒÙ¹:
                       </div>
                       <button
                         onClick={() => {
                           printAnalyticalPortfolioStatement(
                             fund, monthsList, currentMembers, transactions, currentOthers, currentExpenses,
-                            portfolioMonthFilter !== null ? { 
-                              monthIndex: portfolioMonthFilter, 
-                              name: portfolioMonthFilter === 'additional' ? 'Additional Time' : monthsList[portfolioMonthFilter as number] 
+                            portfolioMonthFilter !== null ? {
+                              monthIndex: portfolioMonthFilter,
+                              name: portfolioMonthFilter === 'additional' ? 'Additional Time' : monthsList[portfolioMonthFilter as number]
                             } : undefined,
                             true
                           );
@@ -1822,15 +1822,15 @@ export default function FundDetailsView({
                         className="w-full text-left px-4 py-2.5 text-xs text-white hover:bg-pine-hover border-b border-pine-border/40 transition-colors flex flex-col gap-0.5"
                       >
                         <span className="font-bold text-emerald-400">Print with Data Visualization</span>
-                        <span className="text-[10px] text-zinc-400">Charts aur visual statistics ke sath report (تصویری رپورٹ)</span>
+                        <span className="text-[10px] text-zinc-400">Charts aur visual statistics ke sath report (ØªØµÙˆÛŒØ±ÛŒ Ø±Ù¾ÙˆØ±Ù¹)</span>
                       </button>
                       <button
                         onClick={() => {
                           printAnalyticalPortfolioStatement(
                             fund, monthsList, currentMembers, transactions, currentOthers, currentExpenses,
-                            portfolioMonthFilter !== null ? { 
-                              monthIndex: portfolioMonthFilter, 
-                              name: portfolioMonthFilter === 'additional' ? 'Additional Time' : monthsList[portfolioMonthFilter as number] 
+                            portfolioMonthFilter !== null ? {
+                              monthIndex: portfolioMonthFilter,
+                              name: portfolioMonthFilter === 'additional' ? 'Additional Time' : monthsList[portfolioMonthFilter as number]
                             } : undefined,
                             false
                           );
@@ -1839,7 +1839,7 @@ export default function FundDetailsView({
                         className="w-full text-left px-4 py-2.5 text-xs text-white hover:bg-pine-hover transition-colors flex flex-col gap-0.5"
                       >
                         <span className="font-bold text-sky-400">Print without Data Visualization</span>
-                        <span className="text-[10px] text-zinc-400">Sada table aur figures ke sath direct report (سادہ رپورٹ)</span>
+                        <span className="text-[10px] text-zinc-400">Sada table aur figures ke sath direct report (Ø³Ø§Ø¯Û Ø±Ù¾ÙˆØ±Ù¹)</span>
                       </button>
                     </div>
                   )}
@@ -1935,7 +1935,7 @@ export default function FundDetailsView({
               const otherDonationsAchieved = getPortfolioOtherSum();
               const totalRevenueInflow = getPortfolioSumTotalAchieved();
               const totalExpensesOutflow = getPortfolioExpensesSum();
-              
+
               const fixedPercentOfInflow = totalRevenueInflow > 0 ? Math.round((fixedFundAchieved / totalRevenueInflow) * 100) : 0;
               const otherPercentOfInflow = totalRevenueInflow > 0 ? Math.round((otherDonationsAchieved / totalRevenueInflow) * 100) : 0;
               const expensePercentOfInflow = totalRevenueInflow > 0 ? Math.round((totalExpensesOutflow / totalRevenueInflow) * 100) : 0;
@@ -1948,29 +1948,29 @@ export default function FundDetailsView({
 
               if (portfolioStatusFilter === 'cleared') {
                 displayList = clearedMembersList;
-                displayTitle = 'Fully Paid Contributors / ادائیگی مکمل کرنے والے';
+                displayTitle = 'Fully Paid Contributors / Ø§Ø¯Ø§Ø¦ÛŒÚ¯ÛŒ Ù…Ú©Ù…Ù„ Ú©Ø±Ù†Û’ ÙˆØ§Ù„Û’';
                 displayThemeColor = 'border-emerald-500/30 bg-emerald-950/20 text-emerald-400';
-                displayStatusKey = 'Fully Paid / ادائیگی مکمل (100%)';
+                displayStatusKey = 'Fully Paid / Ø§Ø¯Ø§Ø¦ÛŒÚ¯ÛŒ Ù…Ú©Ù…Ù„ (100%)';
               } else if (portfolioStatusFilter === 'p75') {
                 displayList = p75MembersList;
-                displayTitle = '75% or More Paid Contributors / ۷۵ فیصد یا زائد ادائیگی کرنے والے';
+                displayTitle = '75% or More Paid Contributors / Û·Ûµ ÙÛŒØµØ¯ ÛŒØ§ Ø²Ø§Ø¦Ø¯ Ø§Ø¯Ø§Ø¦ÛŒÚ¯ÛŒ Ú©Ø±Ù†Û’ ÙˆØ§Ù„Û’';
                 displayThemeColor = 'border-indigo-500/30 bg-indigo-950/20 text-indigo-400';
-                displayStatusKey = '75% or More / ۷۵ فیصد یا زائد';
+                displayStatusKey = '75% or More / Û·Ûµ ÙÛŒØµØ¯ ÛŒØ§ Ø²Ø§Ø¦Ø¯';
               } else if (portfolioStatusFilter === 'p50') {
                 displayList = p50MembersList;
-                displayTitle = '50% or More Paid Contributors / ۵۰ فیصد یا زائد ادائیگی کرنے والے';
+                displayTitle = '50% or More Paid Contributors / ÛµÛ° ÙÛŒØµØ¯ ÛŒØ§ Ø²Ø§Ø¦Ø¯ Ø§Ø¯Ø§Ø¦ÛŒÚ¯ÛŒ Ú©Ø±Ù†Û’ ÙˆØ§Ù„Û’';
                 displayThemeColor = 'border-blue-500/30 bg-blue-950/20 text-blue-400';
-                displayStatusKey = '50% or More / ۵۰ فیصد یا زائد';
+                displayStatusKey = '50% or More / ÛµÛ° ÙÛŒØµØ¯ ÛŒØ§ Ø²Ø§Ø¦Ø¯';
               } else if (portfolioStatusFilter === 'p25') {
                 displayList = p25MembersList;
-                displayTitle = '25% or More Paid Contributors / ۲۵ فیصد یا زائد ادائیگی کرنے والے';
+                displayTitle = '25% or More Paid Contributors / Û²Ûµ ÙÛŒØµØ¯ ÛŒØ§ Ø²Ø§Ø¦Ø¯ Ø§Ø¯Ø§Ø¦ÛŒÚ¯ÛŒ Ú©Ø±Ù†Û’ ÙˆØ§Ù„Û’';
                 displayThemeColor = 'border-amber-500/30 bg-amber-950/20 text-amber-400';
-                displayStatusKey = '25% or More / ۲۵ فیصد یا زائد';
+                displayStatusKey = '25% or More / Û²Ûµ ÙÛŒØµØ¯ ÛŒØ§ Ø²Ø§Ø¦Ø¯';
               } else if (portfolioStatusFilter === 'zero') {
                 displayList = zeroMembersList;
-                displayTitle = 'Zero/Below 25% Paid Contributors / صفر یا ۲۵٪ سے کم ادائیگی کرنے والے';
+                displayTitle = 'Zero/Below 25% Paid Contributors / ØµÙØ± ÛŒØ§ Û²ÛµÙª Ø³Û’ Ú©Ù… Ø§Ø¯Ø§Ø¦ÛŒÚ¯ÛŒ Ú©Ø±Ù†Û’ ÙˆØ§Ù„Û’';
                 displayThemeColor = 'border-rose-500/30 bg-rose-950/20 text-rose-450';
-                displayStatusKey = 'Zero/Below 25% Paid / صفر یا ۲۵٪ سے کم';
+                displayStatusKey = 'Zero/Below 25% Paid / ØµÙØ± ÛŒØ§ Û²ÛµÙª Ø³Û’ Ú©Ù…';
               }
 
               return (
@@ -1982,10 +1982,10 @@ export default function FundDetailsView({
                         <div className="flex justify-between items-center mb-4 border-b border-pine-border/40 pb-3">
                           <h4 className="text-xs font-button uppercase tracking-wider text-white flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                            Financial Sources / آمدنی کے ذرائع
+                            Financial Sources / Ø¢Ù…Ø¯Ù†ÛŒ Ú©Û’ Ø°Ø±Ø§Ø¦Ø¹
                           </h4>
                           <span className="text-[10px] bg-pine-bar border border-pine-border text-pine-text-muted font-mono px-2 py-0.5 rounded">
-                            {portfolioMonthFilter !== null ? (portfolioMonthFilter === 'additional' ? 'Additional Time / اضافی وقت' : `Month: ${monthsList[portfolioMonthFilter as number]}`) : 'Lifetime Metrics'}
+                            {portfolioMonthFilter !== null ? (portfolioMonthFilter === 'additional' ? 'Additional Time / Ø§Ø¶Ø§ÙÛŒ ÙˆÙ‚Øª' : `Month: ${monthsList[portfolioMonthFilter as number]}`) : 'Lifetime Metrics'}
                           </span>
                         </div>
 
@@ -1993,7 +1993,7 @@ export default function FundDetailsView({
                           {/* Fixed Fund bar */}
                           <div>
                             <div className="flex justify-between text-xs font-sans mb-1">
-                              <span className="text-pine-text-body font-medium">Monthly Fund / ماہانہ فنڈ</span>
+                              <span className="text-pine-text-body font-medium">Monthly Fund / Ù…Ø§ÛØ§Ù†Û ÙÙ†Úˆ</span>
                               <span className="text-white font-semibold font-mono">
                                 {fixedFundAchieved.toLocaleString()} Rs ({fixedPercentOfInflow}%)
                               </span>
@@ -2006,7 +2006,7 @@ export default function FundDetailsView({
                           {/* Other Donations bar */}
                           <div>
                             <div className="flex justify-between text-xs font-sans mb-1">
-                              <span className="text-pine-text-body font-medium">Other Contributions / دیگر فنڈز</span>
+                              <span className="text-pine-text-body font-medium">Other Contributions / Ø¯ÛŒÚ¯Ø± ÙÙ†ÚˆØ²</span>
                               <span className="text-white font-semibold font-mono">
                                 {otherDonationsAchieved.toLocaleString()} Rs ({otherPercentOfInflow}%)
                               </span>
@@ -2019,7 +2019,7 @@ export default function FundDetailsView({
                           {/* Expense Outflow bar */}
                           <div className="pt-2 border-t border-pine-border/20">
                             <div className="flex justify-between text-xs font-sans mb-1">
-                              <span className="text-pine-text-body font-medium">Expenses / اخراجات</span>
+                              <span className="text-pine-text-body font-medium">Expenses / Ø§Ø®Ø±Ø§Ø¬Ø§Øª</span>
                               <span className="text-rose-450 font-semibold font-mono">
                                 {totalExpensesOutflow.toLocaleString()} Rs ({expensePercentOfInflow}%)
                               </span>
@@ -2044,7 +2044,7 @@ export default function FundDetailsView({
                       <div className="flex justify-between items-center mb-4 border-b border-pine-border/40 pb-3">
                         <h4 className="text-xs font-button uppercase tracking-wider text-white flex items-center gap-2">
                           <Users className="w-4 h-4 text-sky-400" />
-                          Contributor Performance / معاونین کی درجہ بندی
+                          Contributor Performance / Ù…Ø¹Ø§ÙˆÙ†ÛŒÙ† Ú©ÛŒ Ø¯Ø±Ø¬Û Ø¨Ù†Ø¯ÛŒ
                         </h4>
                         <span className="text-[10px] font-mono text-zinc-400">
                           Total: {totalContributors} Members
@@ -2068,7 +2068,7 @@ export default function FundDetailsView({
                           <div className="flex justify-between items-center text-xs">
                             <span className="font-semibold text-emerald-400 flex items-center gap-1.5">
                               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                              Fully Paid / ادائیگی مکمل ({clearedCount} Contributors)
+                              Fully Paid / Ø§Ø¯Ø§Ø¦ÛŒÚ¯ÛŒ Ù…Ú©Ù…Ù„ ({clearedCount} Contributors)
                             </span>
                             <span className="font-mono font-bold text-emerald-400">{clearedPercent}%</span>
                           </div>
@@ -2089,7 +2089,7 @@ export default function FundDetailsView({
                           <div className="flex justify-between items-center text-xs">
                             <span className="font-semibold text-indigo-400 flex items-center gap-1.5">
                               <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                              75% or More / ۷۵ فیصد یا زائد ({p75Count} Contributors)
+                              75% or More / Û·Ûµ ÙÛŒØµØ¯ ÛŒØ§ Ø²Ø§Ø¦Ø¯ ({p75Count} Contributors)
                             </span>
                             <span className="font-mono font-bold text-indigo-400">{p75Percent}%</span>
                           </div>
@@ -2110,7 +2110,7 @@ export default function FundDetailsView({
                           <div className="flex justify-between items-center text-xs">
                             <span className="font-semibold text-blue-400 flex items-center gap-1.5">
                               <span className="w-2 h-2 rounded-full bg-blue-500" />
-                              50% or More / ۵۰ فیصد یا زائد ({p50Count} Contributors)
+                              50% or More / ÛµÛ° ÙÛŒØµØ¯ ÛŒØ§ Ø²Ø§Ø¦Ø¯ ({p50Count} Contributors)
                             </span>
                             <span className="font-mono font-bold text-blue-400">{p50Percent}%</span>
                           </div>
@@ -2131,7 +2131,7 @@ export default function FundDetailsView({
                           <div className="flex justify-between items-center text-xs">
                             <span className="font-semibold text-amber-400 flex items-center gap-1.5">
                               <span className="w-2 h-2 rounded-full bg-amber-500" />
-                              25% or More / ۲۵ فیصد یا زائد ({p25Count} Contributors)
+                              25% or More / Û²Ûµ ÙÛŒØµØ¯ ÛŒØ§ Ø²Ø§Ø¦Ø¯ ({p25Count} Contributors)
                             </span>
                             <span className="font-mono font-bold text-amber-400">{p25Percent}%</span>
                           </div>
@@ -2152,7 +2152,7 @@ export default function FundDetailsView({
                           <div className="flex justify-between items-center text-xs">
                             <span className="font-semibold text-rose-450 flex items-center gap-1.5">
                               <span className="w-2 h-2 rounded-full bg-rose-500" />
-                              Zero Paid / صفر ادائیگی ({zeroCount} Contributors)
+                              Zero Paid / ØµÙØ± Ø§Ø¯Ø§Ø¦ÛŒÚ¯ÛŒ ({zeroCount} Contributors)
                             </span>
                             <span className="font-mono font-bold text-rose-450">{zeroPercent}%</span>
                           </div>
@@ -2178,7 +2178,7 @@ export default function FundDetailsView({
                           onClick={() => setPortfolioStatusFilter(null)}
                           className="bg-pine-hover/10 text-white text-xs py-1 px-2.5 rounded-lg border border-pine-border hover:bg-pine-hover/20"
                         >
-                          Clear Filter / ہٹائیں
+                          Clear Filter / ÛÙ¹Ø§Ø¦ÛŒÚº
                         </button>
                       </div>
 
@@ -2191,11 +2191,11 @@ export default function FundDetailsView({
                           <table className="w-full text-[10px] sm:text-xs text-left text-pine-text-body font-mono">
                             <thead className="text-pine-text-muted border-b border-pine-border/40 pb-2">
                               <tr>
-                                <th className="pb-2 px-1 sm:px-2 font-semibold">Name / نام</th>
-                                <th className="pb-2 px-1 sm:px-2 font-semibold text-center">Required / کل واجب</th>
-                                <th className="pb-2 px-1 sm:px-2 font-semibold text-center">Paid / ادا شدہ</th>
-                                <th className="pb-2 px-1 sm:px-2 font-semibold text-center">Remaining / بقایا</th>
-                                <th className="pb-2 px-1 sm:px-2 font-semibold text-right">Phone / فون نمبر</th>
+                                <th className="pb-2 px-1 sm:px-2 font-semibold">Name / Ù†Ø§Ù…</th>
+                                <th className="pb-2 px-1 sm:px-2 font-semibold text-center">Required / Ú©Ù„ ÙˆØ§Ø¬Ø¨</th>
+                                <th className="pb-2 px-1 sm:px-2 font-semibold text-center">Paid / Ø§Ø¯Ø§ Ø´Ø¯Û</th>
+                                <th className="pb-2 px-1 sm:px-2 font-semibold text-center">Remaining / Ø¨Ù‚Ø§ÛŒØ§</th>
+                                <th className="pb-2 px-1 sm:px-2 font-semibold text-right">Phone / ÙÙˆÙ† Ù†Ù…Ø¨Ø±</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-pine-border/20">
@@ -2234,7 +2234,7 @@ export default function FundDetailsView({
                   <h3 className="text-sm font-button uppercase tracking-wider text-white">Monthly Statement Comparison</h3>
                   <span className="text-xs text-pine-text-muted font-mono font-bold text-emerald-450">Current Year Live Metrics</span>
                 </div>
-                
+
                 {/* SVG Drawing Area */}
                 <div className="aspect-video w-full flex items-end justify-between px-2 pt-6 pb-2 border-b border-l border-pine-border relative">
                   {/* Grid background lines */}
@@ -2298,15 +2298,15 @@ export default function FundDetailsView({
                     );
                   })()}
                 </div>
-                
+
                 <div className="flex gap-4 text-[10px] font-mono justify-center mt-8">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 bg-emerald-500 rounded" />
-                    <span>Total Income (ثابت + دیگر)</span>
+                    <span>Total Income (Ø«Ø§Ø¨Øª + Ø¯ÛŒÚ¯Ø±)</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 bg-rose-500/70 rounded" />
-                    <span>Total Expenses (اخراجات)</span>
+                    <span>Total Expenses (Ø§Ø®Ø±Ø§Ø¬Ø§Øª)</span>
                   </div>
                 </div>
               </div>
@@ -2331,7 +2331,7 @@ export default function FundDetailsView({
                           const trans = transactions.filter(t => t.memberId === mem.id && (t.monthKey === m || (m === 'After 12 Rabi-ul-Awwal' && t.monthKey === 'Rabi-ul-Awwal')));
                           receipts += trans.reduce((s, it) => s + it.amount, 0);
                         });
-                        
+
                         const otherReceipts = currentOthers.filter(o => o.monthKey === m || (m === 'After 12 Rabi-ul-Awwal' && o.monthKey === 'Rabi-ul-Awwal')).reduce((s, o) => s + o.amount, 0);
 
                         const totalInflow = receipts + otherReceipts;
@@ -2358,7 +2358,7 @@ export default function FundDetailsView({
                         const addNet = addReceipts - addExpenses;
                         return (
                           <tr className="hover:bg-pine-hover/10 bg-emerald-950/10 border-t border-emerald-500/20">
-                            <td className="py-2 px-1 sm:px-2 font-sans font-semibold text-emerald-400">Additional Time / اضافی وقت</td>
+                            <td className="py-2 px-1 sm:px-2 font-sans font-semibold text-emerald-400">Additional Time / Ø§Ø¶Ø§ÙÛŒ ÙˆÙ‚Øª</td>
                             <td className="py-2 px-1 sm:px-2 text-[#0AEAA2]">+{addReceipts.toLocaleString()} Rs</td>
                             <td className="py-2 px-1 sm:px-2 text-rose-400">-{addExpenses.toLocaleString()} Rs</td>
                             <td className={`py-2 px-1 sm:px-2 font-black ${addNet >= 0 ? 'text-[#0AEAA2]' : 'text-rose-500'}`}>
@@ -2377,7 +2377,7 @@ export default function FundDetailsView({
 
         {/* Tab Contents: Fixed Register Pivot Grid */}
         {!pendingTabChange && activeTab === 'fixed' && (
-          <FixedFundRegister 
+          <FixedFundRegister
             fund={fund}
             project={project}
             members={currentMembers}
@@ -2444,7 +2444,7 @@ export default function FundDetailsView({
       {selectedReceipt && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="w-full max-w-xl bg-gradient-to-b from-[#0b1d19] to-[#040e0b] border-2 border-emerald-500/60 p-8 rounded-2xl shadow-2xl relative animate-fade-in text-white print:p-0 print:border-0 print:bg-white print:text-black font-sans overflow-hidden">
-            
+
             {/* Embedded Authenticity watermark seal for print/web */}
             <div className="absolute inset-0 pointer-events-none opacity-[0.03] print:opacity-[0.04] flex items-center justify-center z-0 select-none">
               <svg className="w-96 h-96 text-emerald-500" fill="currentColor" viewBox="0 0 24 24">
@@ -2502,7 +2502,7 @@ export default function FundDetailsView({
             `}} />
 
             <div className="print-receipt-area space-y-6 relative z-10">
-              
+
               {/* Receipt Head Section with Islamic Crescent Crest */}
               <div className="border-b-2 border-emerald-500/60 pb-4 flex items-center justify-between gap-4 print:border-black">
                 <div className="flex items-center gap-3">
@@ -2511,10 +2511,10 @@ export default function FundDetailsView({
                       Masjid Al-Habib Noorani Community Trust
                     </h2>
                     <p className="text-[10px] text-emerald-400 print:text-black font-mono uppercase tracking-wider">
-                      Wah Cantt, Punjab, Pakistan • Registered Trust
+                      Wah Cantt, Punjab, Pakistan â€¢ Registered Trust
                     </p>
                     <p className="text-[10px] text-zinc-400 mt-0.5 font-sans print:text-gray-600 font-medium">
-                      Official Cash Receipt Slip • Sarkari Tasdeeq Shuda Raseed
+                      Official Cash Receipt Slip â€¢ Sarkari Tasdeeq Shuda Raseed
                     </p>
                   </div>
                 </div>
@@ -2528,7 +2528,7 @@ export default function FundDetailsView({
 
               {/* Receipt Body Items Grid */}
               <div className="space-y-4 text-xs">
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Contributor Card */}
                   <div className="bg-emerald-950/20 print:bg-gray-50 p-4 rounded-xl border border-emerald-500/20 print:border-gray-200">
@@ -2537,7 +2537,7 @@ export default function FundDetailsView({
                     </div>
                     <span className="text-sm font-bold text-white print:text-black block">{selectedReceipt.memberName}</span>
                     <div className="text-[10px] text-zinc-400 mt-1 font-mono flex items-center gap-2">
-                      <span className="print:text-gray-700">Phone:</span> 
+                      <span className="print:text-gray-700">Phone:</span>
                       <span className="text-white print:text-black font-bold">{selectedReceipt.memberPhone || 'None Provided'}</span>
                     </div>
                   </div>
@@ -2559,7 +2559,7 @@ export default function FundDetailsView({
                 {/* Amount details card */}
                 <div className="bg-gradient-to-r from-emerald-950/30 to-emerald-900/10 print:from-gray-100 print:to-gray-100 p-5 rounded-xl border border-emerald-500/40 text-center relative overflow-hidden print:border-black">
                   <span className="text-[9px] text-emerald-400 print:text-gray-700 uppercase tracking-widest block mb-1.5 font-bold">Total Cash Inlaid / Kul Mausool Shuda Raqam:</span>
-                  
+
                   <div className="text-3xl font-mono text-[#0AEAA2] print:text-black font-black flex items-center justify-center gap-1 select-all">
                     {selectedReceipt.amount.toLocaleString()} <span className="text-sm font-sans font-extrabold text-white print:text-black">Rs (Rupya)</span>
                   </div>
@@ -2585,7 +2585,7 @@ export default function FundDetailsView({
                     <CheckCircle className="w-3.5 h-3.5 text-[#0AEAA2]" /> Digitally Authenticated Ledger Transaction
                   </p>
                   <p className="text-zinc-500 mt-0.5 font-mono print:text-gray-600">
-                    System Timestamp: {formatDateTimeStr(new Date())} • Wah Cantt Area
+                    System Timestamp: {formatDateTimeStr(new Date())} â€¢ Wah Cantt Area
                   </p>
                 </div>
                 <div className="text-center w-40 border-t border-zinc-700/60 pt-2 print:border-black/50 h-16 flex flex-col justify-end mt-2 shrink-0">
@@ -2686,11 +2686,11 @@ export default function FundDetailsView({
 function NumberToWords(num: number): string {
   const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
   const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-  
+
   if (num === 0) return 'Zero';
-  
+
   let str = '';
-  
+
   if (num >= 10000000) {
     str += NumberToWords(Math.floor(num / 10000000)) + ' Crore ';
     num %= 10000000;
@@ -2742,7 +2742,7 @@ export const printMemberStatement = (
   const contentHtml = `
   <div style="border-bottom: 4px double #000000; padding-bottom: 12px; margin-bottom: 20px; text-align: center;">
     <h2 style="font-size: 18px; font-weight: 800; color: #000000; margin: 0; letter-spacing: 1px; text-transform: uppercase;">${orgInfo.orgName}</h2>
-    <h3 style="font-size: 11px; font-weight: 700; color: #000000; margin: 4px 0 0; letter-spacing: 0.5px; text-transform: uppercase;">${orgInfo.individualStatementTitle} — ${fundName.toUpperCase()}</h3>
+    <h3 style="font-size: 11px; font-weight: 700; color: #000000; margin: 4px 0 0; letter-spacing: 0.5px; text-transform: uppercase;">${orgInfo.individualStatementTitle} â€” ${fundName.toUpperCase()}</h3>
     <div style="font-size: 8.5px; font-family: monospace; color: #000000; margin-top: 6px;">
       Report Generated: ${generatedDate}
     </div>
@@ -2751,23 +2751,23 @@ export const printMemberStatement = (
   <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-bottom: 20px;" class="no-break">
     <div style="border: 1px solid #000000; border-radius: 4px; padding: 12px; background-color: #f3f4f6;" class="info-card">
       <p style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #000000; margin: 0 0 6px;">
-        Contributor Details / ممبر کی معلومات
+        Contributor Details / Ù…Ù…Ø¨Ø± Ú©ÛŒ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª
       </p>
       <p style="font-size: 15px; font-weight: 800; color: #000000; margin: 0 0 4px;">${member.name}</p>
-      <p style="color: #000000; margin: 2px 0;">📞 Phone: <strong>${member.phone || 'Not Provided / درج نہیں'}</strong></p>
-      <p style="color: #000000; margin: 2px 0;">📂 Registry Category: <strong>${fundName}</strong></p>
+      <p style="color: #000000; margin: 2px 0;">ðŸ“ž Phone: <strong>${member.phone || 'Not Provided / Ø¯Ø±Ø¬ Ù†ÛÛŒÚº'}</strong></p>
+      <p style="color: #000000; margin: 2px 0;">ðŸ“‚ Registry Category: <strong>${fundName}</strong></p>
     </div>
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;" class="summary-stats">
       <div style="border: 1px solid #000000; border-radius: 4px; background: #ffffff; padding: 8px; text-align: center;">
-        <span style="font-size: 8.5px; text-transform: uppercase; color: #000000; display: block; margin-bottom: 2px; font-weight: bold;">Annual Goal (ہدف)</span>
+        <span style="font-size: 8.5px; text-transform: uppercase; color: #000000; display: block; margin-bottom: 2px; font-weight: bold;">Annual Goal (ÛØ¯Ù)</span>
         <span style="font-family: monospace; font-size: 13px; font-weight: 700; color: #000000;">${member.requiredAmount.toLocaleString()} Rs</span>
       </div>
       <div style="border: 1px solid #000000; border-radius: 4px; background: #ffffff; padding: 8px; text-align: center;">
-        <span style="font-size: 8.5px; text-transform: uppercase; color: #000000; display: block; margin-bottom: 2px; font-weight: bold;">Paid Total (موصول)</span>
+        <span style="font-size: 8.5px; text-transform: uppercase; color: #000000; display: block; margin-bottom: 2px; font-weight: bold;">Paid Total (Ù…ÙˆØµÙˆÙ„)</span>
         <span style="font-family: monospace; font-size: 13px; font-weight: 700; color: #000000;">${paidSum.toLocaleString()} Rs</span>
       </div>
       <div style="grid-column: span 2; background-color: #f3f4f6; border: 1px solid #000000; border-radius: 4px; padding: 8px; text-align: center;">
-        <span style="font-size: 8.5px; text-transform: uppercase; color: #000000; display: block; margin-bottom: 2px; font-weight: 800;">Remaining Balance Dues (بقایا واجب الادا رقم)</span>
+        <span style="font-size: 8.5px; text-transform: uppercase; color: #000000; display: block; margin-bottom: 2px; font-weight: 800;">Remaining Balance Dues (Ø¨Ù‚Ø§ÛŒØ§ ÙˆØ§Ø¬Ø¨ Ø§Ù„Ø§Ø¯Ø§ Ø±Ù‚Ù…)</span>
         <span style="font-family: monospace; font-size: 14px; font-weight: 900; color: #000000;">${balance.toLocaleString()} Rs</span>
       </div>
     </div>
@@ -2775,7 +2775,7 @@ export const printMemberStatement = (
 
   ${(member.remainingPrevious > 0 || member.paidPrevious > 0) ? `
   <div style="margin-bottom: 20px; padding: 10px 12px; background-color: #f3f4f6; border: 1px solid #000000; border-radius: 4px;" class="no-break">
-    <p style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #000000; margin: 0 0 4px;">Opening Previous Balance Summary / پچھلا بقایا جات</p>
+    <p style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #000000; margin: 0 0 4px;">Opening Previous Balance Summary / Ù¾Ú†Ú¾Ù„Ø§ Ø¨Ù‚Ø§ÛŒØ§ Ø¬Ø§Øª</p>
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 11px;">
       <div>
         <span style="color: #000000; font-size: 8px; text-transform: uppercase; display: block; font-weight: bold;">Dues Remaining</span>
@@ -2787,18 +2787,18 @@ export const printMemberStatement = (
       </div>
       <div>
         <span style="color: #000000; font-size: 8px; text-transform: uppercase; display: block; font-weight: bold;">Payment Date</span>
-        <span style="font-family: monospace;">${formatDateStr(member.paidPreviousDate) || '—'}</span>
+        <span style="font-family: monospace;">${formatDateStr(member.paidPreviousDate) || 'â€”'}</span>
       </div>
     </div>
   </div>
   ` : ''}
 
-  <div style="font-size: 12px; font-weight: 700; color: #000000; margin: 16px 0 6px; border-bottom: 1px solid #000000; padding-bottom: 4px; text-transform: uppercase;">Combined Monthly Contribution Ledger — 12 Months Registry</div>
+  <div style="font-size: 12px; font-weight: 700; color: #000000; margin: 16px 0 6px; border-bottom: 1px solid #000000; padding-bottom: 4px; text-transform: uppercase;">Combined Monthly Contribution Ledger â€” 12 Months Registry</div>
   <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px;">
     <thead>
       <tr>
         <th style="width: 5%; background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Sr</th>
-        <th style="background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Month Index / ماہانہ قسط</th>
+        <th style="background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Month Index / Ù…Ø§ÛØ§Ù†Û Ù‚Ø³Ø·</th>
         <th style="text-align: center; background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000;">Amount Paid (Rs)</th>
         <th style="text-align: right; background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000;">Payment Date</th>
       </tr>
@@ -2807,13 +2807,13 @@ export const printMemberStatement = (
       ${months.map((month, idx) => {
         const trans = memberTrans.find(t => t.monthKey === month);
         const amt = trans ? trans.amount : 0;
-        const dateStr = trans ? formatDateStr(trans.paymentDate) : '—';
+        const dateStr = trans ? formatDateStr(trans.paymentDate) : 'â€”';
         return `
           <tr>
             <td style="color: #000000; font-weight: bold; border: 1px solid #000000; padding: 6px 12px;">${(idx+1).toString().padStart(2, '0')}</td>
             <td style="font-weight: 700; border: 1px solid #000000; padding: 6px 12px; color: #000000;">${month}</td>
             <td style="text-align: center; font-weight: bold; color: #000000; border: 1px solid #000000; padding: 6px 12px;">
-              ${amt > 0 ? `${amt.toLocaleString()} Rs` : '—'}
+              ${amt > 0 ? `${amt.toLocaleString()} Rs` : 'â€”'}
             </td>
             <td style="text-align: right; font-family: monospace; color: #000000; border: 1px solid #000000; padding: 6px 12px;">${dateStr}</td>
           </tr>
@@ -2870,10 +2870,10 @@ export const printGeneralRegistryReport = (
   const contentHtml = `
   <div style="padding-bottom: 8px; margin-bottom: 12px; text-align: center; border-bottom: 3px double #000000;">
     <h2 style="font-size: 16px; font-weight: 800; color: #000000; margin: 0; text-transform: uppercase;">${orgInfo.orgName}</h2>
-    <h3 style="font-size: 10px; font-weight: 700; color: #000000; margin: 2px 0 0; text-transform: uppercase;">${orgInfo.generalLedgerTitle} — ${fund.name.toUpperCase()}</h3>
+    <h3 style="font-size: 10px; font-weight: 700; color: #000000; margin: 2px 0 0; text-transform: uppercase;">${orgInfo.generalLedgerTitle} â€” ${fund.name.toUpperCase()}</h3>
     <div style="font-size: 8px; font-family: monospace; color: #000000; margin-top: 4px;">
       Report Generated: ${generatedDate} | Total ${orderedMembers.length} contributors listed
-      ${filterLabel && filterLabel !== 'None' && filterLabel !== 'All Members' ? `<br><span style="font-size: 9.5px; font-weight: 800; background: #ffffff; border: 1.5px solid #000000; padding: 3px 8px; border-radius: 4px; display: inline-block; margin-top: 5px; text-transform: uppercase;">🔍 Active Filter: ${filterLabel}</span>` : ''}
+      ${filterLabel && filterLabel !== 'None' && filterLabel !== 'All Members' ? `<br><span style="font-size: 9.5px; font-weight: 800; background: #ffffff; border: 1.5px solid #000000; padding: 3px 8px; border-radius: 4px; display: inline-block; margin-top: 5px; text-transform: uppercase;">ðŸ” Active Filter: ${filterLabel}</span>` : ''}
     </div>
   </div>
 
@@ -2924,14 +2924,14 @@ export const printGeneralRegistryReport = (
           <tr>
             <td style="color: #000000; font-weight: bold; border: 1px solid #000000; padding: 3px 2px; text-align: center;">${naturalSNo}</td>
             <td style="text-align: left; font-family: sans-serif; font-weight: 700; padding-left: 4px; border: 1px solid #000000; color: #000000;">${m.name}</td>
-            ${!isProject && !activeMonthFilter ? `<td style="border: 1px solid #000000; text-align: center; font-size: 8px;">${m.remainingPrevious > 0 ? `${m.remainingPrevious.toLocaleString()}` : '—'}</td>` : ''}
+            ${!isProject && !activeMonthFilter ? `<td style="border: 1px solid #000000; text-align: center; font-size: 8px;">${m.remainingPrevious > 0 ? `${m.remainingPrevious.toLocaleString()}` : 'â€”'}</td>` : ''}
             ${displayMonths.map(month => {
               const txList = mTrans.filter(t => t.monthKey === month);
               const mSum = txList.reduce((sum, item) => sum + item.amount, 0);
-              return `<td style="border: 1px solid #000000; text-align: center; font-size: 8px;">${mSum > 0 ? `${mSum.toLocaleString()}` : '—'}</td>`;
+              return `<td style="border: 1px solid #000000; text-align: center; font-size: 8px;">${mSum > 0 ? `${mSum.toLocaleString()}` : 'â€”'}</td>`;
             }).join('')}
             <td style="font-weight: bold; background-color: #f9fafb; border: 1px solid #000000; text-align: center;">${m.requiredAmount.toLocaleString()}</td>
-            <td style="font-weight: bold; background-color: #f9fafb; border: 1px solid #000000; text-align: center;">${paid > 0 ? paid.toLocaleString() : '—'}</td>
+            <td style="font-weight: bold; background-color: #f9fafb; border: 1px solid #000000; text-align: center;">${paid > 0 ? paid.toLocaleString() : 'â€”'}</td>
             <td style="font-weight: bold; background-color: #f9fafb; border: 1px solid #000000; text-align: center;">
               ${outstanding > 0 ? outstanding.toLocaleString() : 'CLEAR'}
             </td>
@@ -2947,7 +2947,7 @@ export const printGeneralRegistryReport = (
             const mSum = txList.reduce((sum, item) => sum + item.amount, 0);
             return acc + mSum;
           }, 0);
-          return `<td style="border: 1px solid #000000; text-align: center;">${sum > 0 ? sum.toLocaleString() : '—'}</td>`;
+          return `<td style="border: 1px solid #000000; text-align: center;">${sum > 0 ? sum.toLocaleString() : 'â€”'}</td>`;
         }).join('')}
         <td style="border: 1px solid #000000; text-align: center;">${totalGoal.toLocaleString()}</td>
         <td style="border: 1px solid #000000; text-align: center;">${totalPaid.toLocaleString()}</td>
@@ -2988,7 +2988,7 @@ export const printExpensesStatement = (
     <h2 style="font-size: 11px; font-weight: 700; color: #000000; margin: 4px 0 0; letter-spacing: 0.5px; text-transform: uppercase;">${orgInfo.expensesReportTitle}</h2>
     <div style="font-size: 8.5px; font-family: monospace; color: #000000; margin-top: 6px;">
       Report Generated: ${generatedDate}
-      ${filterLabel && filterLabel !== 'None' ? `<div style="background-color: #ffffff; border: 1.5px solid #000000; padding: 4px 10px; border-radius: 4px; font-size: 11px; color: #000000; font-weight: 800; margin-top: 8px; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px;">🔍 Filter Applied: ${filterLabel}</div>` : ''}
+      ${filterLabel && filterLabel !== 'None' ? `<div style="background-color: #ffffff; border: 1.5px solid #000000; padding: 4px 10px; border-radius: 4px; font-size: 11px; color: #000000; font-weight: 800; margin-top: 8px; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px;">ðŸ” Filter Applied: ${filterLabel}</div>` : ''}
     </div>
   </div>
 
@@ -3011,7 +3011,7 @@ export const printExpensesStatement = (
     <thead>
       <tr>
         <th style="width: 5%; background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Sr</th>
-        <th style="background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Expense Head / تفصیلِ اخراجات</th>
+        <th style="background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Expense Head / ØªÙØµÛŒÙ„Ù Ø§Ø®Ø±Ø§Ø¬Ø§Øª</th>
         <th style="text-align: center; width: 15%; background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000;">Date</th>
         <th style="text-align: right; width: 20%; background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000;">Price (Rs)</th>
         <th style="background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">In-depth Description / Details</th>
@@ -3026,11 +3026,11 @@ export const printExpensesStatement = (
           <td style="text-align: right; font-weight: bold; font-family: monospace; color: #000000; border: 1px solid #000000; padding: 6px 12px;">
             ${expense.amount.toLocaleString()} Rs
           </td>
-          <td style="color: #000000; border: 1px solid #000000; padding: 6px 12px;">${expense.details || '—'}</td>
+          <td style="color: #000000; border: 1px solid #000000; padding: 6px 12px;">${expense.details || 'â€”'}</td>
         </tr>
       `).join('')}
       <tr style="background-color: #e5e7eb; font-weight: bold;">
-        <td colspan="3" style="font-weight: 800; border: 1px solid #000000; padding: 6px 12px;">GRAND TOTAL (کل اخراجات)</td>
+        <td colspan="3" style="font-weight: 800; border: 1px solid #000000; padding: 6px 12px;">GRAND TOTAL (Ú©Ù„ Ø§Ø®Ø±Ø§Ø¬Ø§Øª)</td>
         <td style="text-align: right; font-weight: 900; font-family: monospace; color: #000000; font-size: 12px; border: 1px solid #000000; padding: 6px 12px;">
           ${totalAmount.toLocaleString()} Rs
         </td>
@@ -3071,7 +3071,7 @@ export const printOtherDonationSourceStatement = (
     <h2 style="font-size: 11px; font-weight: 700; color: #000000; margin: 4px 0 0; letter-spacing: 0.5px; text-transform: uppercase;">${orgInfo.othersTitle} - INDIVIDUAL REPORT</h2>
     <div style="font-size: 8.5px; font-family: monospace; color: #000000; margin-top: 6px;">
       Report Generated: ${generatedDate}
-      <div style="background-color: #ffffff; border: 1.5px solid #000000; padding: 4px 10px; border-radius: 4px; font-size: 12px; color: #000000; font-weight: 800; margin-top: 8px; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px;">👤 Contributor: ${sourceName}</div>
+      <div style="background-color: #ffffff; border: 1.5px solid #000000; padding: 4px 10px; border-radius: 4px; font-size: 12px; color: #000000; font-weight: 800; margin-top: 8px; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px;">ðŸ‘¤ Contributor: ${sourceName}</div>
     </div>
   </div>
 
@@ -3109,7 +3109,7 @@ export const printOtherDonationSourceStatement = (
           <td style="text-align: right; font-weight: bold; font-family: monospace; color: #000000; border: 1px solid #000000; padding: 6px 12px;">
             ${item.amount.toLocaleString()} Rs
           </td>
-          <td style="color: #000000; border: 1px solid #000000; padding: 6px 12px;">${item.details || '—'}</td>
+          <td style="color: #000000; border: 1px solid #000000; padding: 6px 12px;">${item.details || 'â€”'}</td>
         </tr>
       `).join('')}
       <tr style="background-color: #e5e7eb; font-weight: bold;">
@@ -3140,7 +3140,7 @@ export const printOtherDonationsStatement = (
 ) => {
   const orgInfo = getFundOrgInfo(fund);
   const generatedDate = formatDateTimeStr(new Date());
-  
+
   const totalAmount = groupedSources.reduce((sum, g) => sum + g.totalAmount, 0);
   const totalEntriesCount = groupedSources.reduce((sum, g) => sum + g.entries.length, 0);
 
@@ -3156,7 +3156,7 @@ export const printOtherDonationsStatement = (
     <h2 style="font-size: 11px; font-weight: 700; color: #000000; margin: 4px 0 0; letter-spacing: 0.5px; text-transform: uppercase;">${orgInfo.othersTitle}</h2>
     <div style="font-size: 8.5px; font-family: monospace; color: #000000; margin-top: 6px;">
       Report Generated: ${generatedDate}
-      ${filterLabel && filterLabel !== 'None' ? `<div style="background-color: #ffffff; border: 1.5px solid #000000; padding: 4px 10px; border-radius: 4px; font-size: 11px; color: #000000; font-weight: 800; margin-top: 8px; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px;">🔍 Filter Applied: ${filterLabel}</div>` : ''}
+      ${filterLabel && filterLabel !== 'None' ? `<div style="background-color: #ffffff; border: 1.5px solid #000000; padding: 4px 10px; border-radius: 4px; font-size: 11px; color: #000000; font-weight: 800; margin-top: 8px; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px;">ðŸ” Filter Applied: ${filterLabel}</div>` : ''}
     </div>
   </div>
 
@@ -3179,7 +3179,7 @@ export const printOtherDonationsStatement = (
     <thead>
       <tr>
         <th style="width: 5%; background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Sr</th>
-        <th style="background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Source Head Name / تفصیلِ آمدنی</th>
+        <th style="background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Source Head Name / ØªÙØµÛŒÙ„Ù Ø¢Ù…Ø¯Ù†ÛŒ</th>
         <th style="text-align: center; width: 15%; background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000;">Date</th>
         <th style="text-align: right; width: 20%; background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000;">Amount Paid (Rs)</th>
         <th style="background-color: #e5e7eb; color: #000000; font-weight: 700; text-transform: uppercase; padding: 8px 12px; border: 1px solid #000000; text-align: left;">Reference Notes</th>
@@ -3203,7 +3203,7 @@ export const printOtherDonationsStatement = (
             <td style="text-align: right; font-family: monospace; color: #374151; border: 1px solid #000000; padding: 4px 12px; font-size: 10px;">
               ${item.amount.toLocaleString()} Rs
             </td>
-            <td style="color: #374151; border: 1px solid #000000; padding: 4px 12px; font-size: 10px;">${item.details || '—'}</td>
+            <td style="color: #374151; border: 1px solid #000000; padding: 4px 12px; font-size: 10px;">${item.details || 'â€”'}</td>
           </tr>
         `).join('')}
       `).join('')}
@@ -3247,10 +3247,10 @@ export const printCommitmentsReport = (
   const contentHtml = `
   <div style="border-bottom: 4px double #000000; padding-bottom: 12px; margin-bottom: 20px; text-align: center;">
     <h1 style="font-size: 18px; font-weight: 800; color: #000000; margin: 0; letter-spacing: 1px; text-transform: uppercase;">${orgInfo.orgName}</h1>
-    <h2 style="font-size: 11px; font-weight: 700; color: #000000; margin: 4px 0 0; letter-spacing: 0.5px; text-transform: uppercase;">${orgInfo.commitmentsTitle} — ${fundName.toUpperCase()}</h2>
+    <h2 style="font-size: 11px; font-weight: 700; color: #000000; margin: 4px 0 0; letter-spacing: 0.5px; text-transform: uppercase;">${orgInfo.commitmentsTitle} â€” ${fundName.toUpperCase()}</h2>
     <div style="font-size: 8.5px; font-family: monospace; color: #000000; margin-top: 6px;">
       Report Generated: ${generatedDate}
-      ${filterLabel && filterLabel !== 'None' ? `<div style="background-color: #ffffff; border: 1.5px solid #000000; padding: 4px 10px; border-radius: 4px; font-size: 11px; color: #000000; font-weight: 800; margin-top: 8px; display: inline-block; text-transform: uppercase;">🔍 Filter Applied: ${filterLabel}</div>` : ''}
+      ${filterLabel && filterLabel !== 'None' ? `<div style="background-color: #ffffff; border: 1.5px solid #000000; padding: 4px 10px; border-radius: 4px; font-size: 11px; color: #000000; font-weight: 800; margin-top: 8px; display: inline-block; text-transform: uppercase;">ðŸ” Filter Applied: ${filterLabel}</div>` : ''}
     </div>
   </div>
 
@@ -3284,12 +3284,12 @@ export const printCommitmentsReport = (
           <td style="color: #000000; font-weight: bold; border: 1px solid #000000; padding: 6px 10px; text-align: center;">${idx + 1}</td>
           <td style="font-weight: 700; color: #000000; border: 1px solid #000000; padding: 6px 10px;">
             <div>${c.name}</div>
-            ${c.phone ? `<div style="font-size: 9px; color: #374151; font-family: monospace;">📞 ${c.phone}</div>` : ''}
+            ${c.phone ? `<div style="font-size: 9px; color: #374151; font-family: monospace;">ðŸ“ž ${c.phone}</div>` : ''}
           </td>
           <td style="text-align: right; font-weight: bold; font-family: monospace; color: #000000; border: 1px solid #000000; padding: 6px 10px;">
             ${c.amountDue.toLocaleString()} Rs
           </td>
-          <td style="color: #000000; border: 1px solid #000000; padding: 6px 10px;">${c.notes || '—'}</td>
+          <td style="color: #000000; border: 1px solid #000000; padding: 6px 10px;">${c.notes || 'â€”'}</td>
         </tr>
       `).join('')}
       <tr style="background-color: #e5e7eb; font-weight: bold;">
@@ -3325,10 +3325,10 @@ export const printAnalyticalPortfolioStatement = (
 ) => {
   const orgInfo = getFundOrgInfo(fund);
   const generatedDate = formatDateTimeStr(new Date());
-  
+
   // Totals calculations
   let totalFixed = 0;
-  
+
   if (overrideMonthFilter && overrideMonthFilter.monthIndex === 'additional') {
     totalFixed = 0;
   } else {
@@ -3346,7 +3346,7 @@ export const printAnalyticalPortfolioStatement = (
       });
     });
   }
-  
+
   const totalOthers = currentOthers.filter(o => {
      if (!overrideMonthFilter) return true;
      if (overrideMonthFilter.monthIndex === 'additional') {
@@ -3472,7 +3472,7 @@ export const printAnalyticalPortfolioStatement = (
   const contentHtml = `
   <div style="border-bottom: 4px double #000000; padding-bottom: 12px; margin-bottom: 16px; text-align: center;">
     <h1 style="font-size: 18px; font-weight: 800; color: #000000; margin: 0; letter-spacing: 1px; text-transform: uppercase;">${orgInfo.orgName}</h1>
-    <h2 style="font-size: 11px; font-weight: 700; color: #000000; margin: 4px 0 0; letter-spacing: 0.5px; text-transform: uppercase;">${orgInfo.portfolioTitle} — ${fund.name.toUpperCase()}</h2>
+    <h2 style="font-size: 11px; font-weight: 700; color: #000000; margin: 4px 0 0; letter-spacing: 0.5px; text-transform: uppercase;">${orgInfo.portfolioTitle} â€” ${fund.name.toUpperCase()}</h2>
     <div style="font-size: 8.5px; font-family: monospace; color: #000000; margin-top: 6px;">
       Report Generated: ${generatedDate} | System Code: AHNT-PORTFOLIO-${fund.id.toUpperCase()}
       ${overrideMonthFilter ? `<br><span style="font-size: 10px; color: #000000; font-weight: bold; margin-top: 4px; display: inline-block;">Filters Applied: Month ${overrideMonthFilter.name}</span>` : '<br><span style="font-size: 9px; margin-top: 4px; display: inline-block;">Period: Complete Ledger Lifecycle</span>'}
@@ -3513,7 +3513,7 @@ export const printAnalyticalPortfolioStatement = (
         <line x1="30" y1="30" x2="600" y2="30" stroke="#cccccc" stroke-width="0.5" stroke-dasharray="2,2" />
         <line x1="30" y1="85" x2="600" y2="85" stroke="#cccccc" stroke-width="0.5" stroke-dasharray="2,2" />
         <line x1="30" y1="140" x2="600" y2="140" stroke="#000000" stroke-width="1.2" />
-        
+
         <!-- Y axis markers -->
         <text x="25" y="33" font-family="sans-serif" font-size="7.5px" text-anchor="end" fill="#4b5563">${maxMValue.toLocaleString()}</text>
         <text x="25" y="88" font-family="sans-serif" font-size="7.5px" text-anchor="end" fill="#4b5563">${Math.round(maxMValue / 2).toLocaleString()}</text>
@@ -3524,28 +3524,28 @@ export const printAnalyticalPortfolioStatement = (
 
         <!-- Legend inside chart -->
         <rect x="470" y="8" width="8" height="8" fill="#10b981" />
-        <text x="482" y="15" font-family="sans-serif" font-size="7.5px" font-weight="bold">Income (آمدنی)</text>
+        <text x="482" y="15" font-family="sans-serif" font-size="7.5px" font-weight="bold">Income (Ø¢Ù…Ø¯Ù†ÛŒ)</text>
         <rect x="470" y="20" width="8" height="8" fill="#f43f5e" />
-        <text x="482" y="27" font-family="sans-serif" font-size="7.5px" font-weight="bold">Expenses (اخراجات)</text>
+        <text x="482" y="27" font-family="sans-serif" font-size="7.5px" font-weight="bold">Expenses (Ø§Ø®Ø±Ø§Ø¬Ø§Øª)</text>
       </svg>
     </div>
 
     <!-- Grand Budget Flow column 2 -->
     <div style="border: 1px solid #000000; border-radius: 4px; padding: 8px; background-color: #ffffff;" class="chart-box">
-      <h3 style="font-size: 8.5px; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000000; padding-bottom: 4px; margin-top: 0; margin-bottom: 6px; text-align: center;">Grand Budget Allocation / میزانیہ خاکہ</h3>
+      <h3 style="font-size: 8.5px; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000000; padding-bottom: 4px; margin-top: 0; margin-bottom: 6px; text-align: center;">Grand Budget Allocation / Ù…ÛŒØ²Ø§Ù†ÛŒÛ Ø®Ø§Ú©Û</h3>
       <div style="padding: 2px; text-align: center;">
         <svg width="100%" height="140" viewBox="0 0 180 150">
-          <text x="45" y="15" font-family="sans-serif" font-size="8px" font-weight="bold" text-anchor="middle" fill="#111827">INCOME / کل آمدن</text>
-          
+          <text x="45" y="15" font-family="sans-serif" font-size="8px" font-weight="bold" text-anchor="middle" fill="#111827">INCOME / Ú©Ù„ Ø¢Ù…Ø¯Ù†</text>
+
           <rect x="30" y="25" width="30" height="100" fill="#e5e7eb" rx="2" stroke="#000000" stroke-width="0.5" />
           <rect x="30" y="${25 + (100 - (totalFixed / (combinedIncome || 1)) * 100)}" width="30" height="${(totalFixed / (combinedIncome || 1)) * 100}" fill="#10b981" rx="1" />
           <rect x="30" y="25" width="30" height="${(totalOthers / (combinedIncome || 1)) * 100}" fill="#38bdf8" rx="1" />
-          
+
           <text x="45" y="136" font-family="sans-serif" font-size="7px" text-anchor="middle" fill="#111827">Monthly: ${Math.round((totalFixed / (combinedIncome || 1)) * 100)}%</text>
           <text x="45" y="145" font-family="sans-serif" font-size="7px" text-anchor="middle" fill="#4b5563">Other: ${Math.round((totalOthers / (combinedIncome || 1)) * 100)}%</text>
 
-          <text x="135" y="15" font-family="sans-serif" font-size="8px" font-weight="bold" text-anchor="middle" fill="#111827">ALLOCATION / تقسیم</text>
-          
+          <text x="135" y="15" font-family="sans-serif" font-size="8px" font-weight="bold" text-anchor="middle" fill="#111827">ALLOCATION / ØªÙ‚Ø³ÛŒÙ…</text>
+
           <rect x="120" y="25" width="30" height="100" fill="#e5e7eb" rx="2" stroke="#000000" stroke-width="0.5" />
           <rect x="120" y="${25 + (100 - (Math.max(0, netReserve) / (combinedIncome || 1)) * 100)}" width="30" height="${(Math.max(0, netReserve) / (combinedIncome || 1)) * 100}" fill="#3b82f6" rx="1" />
           <rect x="120" y="25" width="30" height="${(totalExpenses / (combinedIncome || 1)) * 100}" fill="#f43f5e" rx="1" />
@@ -3563,11 +3563,11 @@ export const printAnalyticalPortfolioStatement = (
         <div style="font-size: 8px; font-weight: bold; margin-bottom: 8px; text-align: center; color: #374151;">
           Total Contributors: ${totalCount} Active
         </div>
-        
+
         <!-- Fully Paid progress bar -->
         <div style="margin-bottom: 5px;">
           <div style="display: flex; justify-content: space-between; font-size: 7.5px; font-weight: bold; margin-bottom: 1px;">
-            <span>🟢 Fully Paid / مکمل</span>
+            <span>ðŸŸ¢ Fully Paid / Ù…Ú©Ù…Ù„</span>
             <span>${clearedCount} (${clearedPct}%)</span>
           </div>
           <div style="width: 100%; height: 6px; background-color: #e5e7eb; border: 1px solid #000; border-radius: 1px;">
@@ -3578,7 +3578,7 @@ export const printAnalyticalPortfolioStatement = (
         <!-- 75% or More progress bar -->
         <div style="margin-bottom: 5px;">
           <div style="display: flex; justify-content: space-between; font-size: 7.5px; font-weight: bold; margin-bottom: 1px;">
-            <span>🟣 75% or More / ۷۵٪</span>
+            <span>ðŸŸ£ 75% or More / Û·ÛµÙª</span>
             <span>${p75Count} (${p75Pct}%)</span>
           </div>
           <div style="width: 100%; height: 6px; background-color: #e5e7eb; border: 1px solid #000; border-radius: 1px;">
@@ -3589,7 +3589,7 @@ export const printAnalyticalPortfolioStatement = (
         <!-- 50% or More progress bar -->
         <div style="margin-bottom: 5px;">
           <div style="display: flex; justify-content: space-between; font-size: 7.5px; font-weight: bold; margin-bottom: 1px;">
-            <span>🔵 50% or More / ۵۰٪</span>
+            <span>ðŸ”µ 50% or More / ÛµÛ°Ùª</span>
             <span>${p50Count} (${p50Pct}%)</span>
           </div>
           <div style="width: 100%; height: 6px; background-color: #e5e7eb; border: 1px solid #000; border-radius: 1px;">
@@ -3600,7 +3600,7 @@ export const printAnalyticalPortfolioStatement = (
         <!-- 25% or More progress bar -->
         <div style="margin-bottom: 5px;">
           <div style="display: flex; justify-content: space-between; font-size: 7.5px; font-weight: bold; margin-bottom: 1px;">
-            <span>🟡 25% or More / ۲۵٪</span>
+            <span>ðŸŸ¡ 25% or More / Û²ÛµÙª</span>
             <span>${p25Count} (${p25Pct}%)</span>
           </div>
           <div style="width: 100%; height: 6px; background-color: #e5e7eb; border: 1px solid #000; border-radius: 1px;">
@@ -3611,7 +3611,7 @@ export const printAnalyticalPortfolioStatement = (
         <!-- Zero Activity progress bar -->
         <div style="margin-bottom: 3px;">
           <div style="display: flex; justify-content: space-between; font-size: 7.5px; font-weight: bold; margin-bottom: 1px;">
-            <span>🔴 Zero Paid / صفر</span>
+            <span>ðŸ”´ Zero Paid / ØµÙØ±</span>
             <span>${zeroCount} (${zeroPct}%)</span>
           </div>
           <div style="width: 100%; height: 6px; background-color: #e5e7eb; border: 1px solid #000; border-radius: 1px;">
@@ -3624,7 +3624,7 @@ export const printAnalyticalPortfolioStatement = (
   ` : ''}
 
   <div style="margin-bottom: 14px; font-size: 10.5px; border: 1.5px solid #000000; padding: 8px 12px; border-radius: 4px; background-color: #f3f4f6; display: flex; justify-content: space-between; align-items: center;" class="no-break">
-    <strong>Net Reserve Savings Balance / بقایا بچت:</strong> 
+    <strong>Net Reserve Savings Balance / Ø¨Ù‚Ø§ÛŒØ§ Ø¨Ú†Øª:</strong>
     <span style="font-family: monospace; font-size: 14px; font-weight: 900; color: #000000;">
       ${netReserve.toLocaleString()} Rs
     </span>
@@ -3643,7 +3643,7 @@ export const printAnalyticalPortfolioStatement = (
     <tbody>
       ${months.map((m, idx) => {
         if (overrideMonthFilter && idx !== overrideMonthFilter.monthIndex) return '';
-        
+
         let fixedMIn = 0;
         currentMembers.forEach(mem => {
           const list = transactions.filter(t => t.memberId === mem.id && (t.monthKey === m || (m === 'After 12 Rabi-ul-Awwal' && t.monthKey === 'Rabi-ul-Awwal')));
@@ -3658,13 +3658,13 @@ export const printAnalyticalPortfolioStatement = (
             <td style="color: #000000; font-weight: bold; border: 1px solid #000000; padding: 5px 8px;">${(idx + 1).toString().padStart(2, '0')}</td>
             <td style="font-weight: 700; color: #000000; border: 1px solid #000000; padding: 5px 8px;">${m}</td>
             <td style="text-align: right; font-family: monospace; font-weight: bold; color: #000000; border: 1px solid #000000; padding: 5px 8px;">
-              ${fixedMIn > 0 ? `${fixedMIn.toLocaleString()} Rs` : '—'}
+              ${fixedMIn > 0 ? `${fixedMIn.toLocaleString()} Rs` : 'â€”'}
             </td>
             <td style="text-align: right; font-family: monospace; font-weight: bold; color: #000000; border: 1px solid #000000; padding: 5px 8px;">
-              ${otherMIn > 0 ? `${otherMIn.toLocaleString()} Rs` : '—'}
+              ${otherMIn > 0 ? `${otherMIn.toLocaleString()} Rs` : 'â€”'}
             </td>
             <td style="text-align: right; font-family: monospace; font-weight: bold; color: #000000; border: 1px solid #000000; padding: 5px 8px;">
-              ${expMOut > 0 ? `${expMOut.toLocaleString()} Rs` : '—'}
+              ${expMOut > 0 ? `${expMOut.toLocaleString()} Rs` : 'â€”'}
             </td>
           </tr>
         `;
@@ -3675,26 +3675,26 @@ export const printAnalyticalPortfolioStatement = (
         if (!showAdditionalRow) return '';
         const addOtherIn = currentOthers.filter(o => !o.monthKey).reduce((sum, item) => sum + item.amount, 0);
         const addExpOut = currentExpenses.filter(e => !e.monthKey).reduce((sum, item) => sum + item.amount, 0);
-        
+
         return `
           <tr style="background-color: rgba(16, 185, 129, 0.05);">
-            <td style="color: #000000; font-weight: bold; border: 1px solid #000000; padding: 5px 8px;">—</td>
-            <td style="font-weight: 700; color: #115e59; border: 1px solid #000000; padding: 5px 8px;">Additional Time / اضافی وقت (Optional)</td>
+            <td style="color: #000000; font-weight: bold; border: 1px solid #000000; padding: 5px 8px;">â€”</td>
+            <td style="font-weight: 700; color: #115e59; border: 1px solid #000000; padding: 5px 8px;">Additional Time / Ø§Ø¶Ø§ÙÛŒ ÙˆÙ‚Øª (Optional)</td>
             <td style="text-align: right; font-family: monospace; font-weight: bold; color: #000000; border: 1px solid #000000; padding: 5px 8px;">
-              —
+              â€”
             </td>
             <td style="text-align: right; font-family: monospace; font-weight: bold; color: #115e59; border: 1px solid #000000; padding: 5px 8px;">
-              ${addOtherIn > 0 ? `${addOtherIn.toLocaleString()} Rs` : '—'}
+              ${addOtherIn > 0 ? `${addOtherIn.toLocaleString()} Rs` : 'â€”'}
             </td>
             <td style="text-align: right; font-family: monospace; font-weight: bold; color: #ef4444; border: 1px solid #000000; padding: 5px 8px;">
-              ${addExpOut > 0 ? `${addExpOut.toLocaleString()} Rs` : '—'}
+              ${addExpOut > 0 ? `${addExpOut.toLocaleString()} Rs` : 'â€”'}
             </td>
           </tr>
         `;
       })()}
 
       <tr style="background-color: #e5e7eb; font-weight: 800;">
-        <td colspan="2" style="font-weight: 800; border: 1px solid #000000; padding: 6px 8px;">GRAND TOTALS / کل میزان</td>
+        <td colspan="2" style="font-weight: 800; border: 1px solid #000000; padding: 6px 8px;">GRAND TOTALS / Ú©Ù„ Ù…ÛŒØ²Ø§Ù†</td>
         <td style="text-align: right; font-family: monospace; font-weight: 900; color: #000000; border: 1px solid #000000; padding: 6px 8px;">
           ${totalFixed.toLocaleString()} Rs
         </td>
@@ -3749,6 +3749,7 @@ function FixedFundRegister({
   // CRITICAL PRIVILEGE SEPARATION:
   // Public visitors can only SEEN / VIEW records. Editing is strictly reserved for Admin Portal.
   const canEdit = Boolean(isAdminView && isFundAdminUnlocked);
+  const { showToast } = useToast();
   const orgInfo = getFundOrgInfo(fund);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchAmount, setSearchAmount] = useState('');
@@ -3776,6 +3777,8 @@ function FixedFundRegister({
   } | null>(null);
 
   const [memberToDelete, setMemberToDelete] = useState<string | null>(null);
+  const [isDeletingMember, setIsDeletingMember] = useState(false);
+  const [isSavingPrevEdit, setIsSavingPrevEdit] = useState(false);
 
   // Form values in cell editor modal
   const [cellEditAmount, setCellEditAmount] = useState<number>(1000);
@@ -3943,12 +3946,17 @@ function FixedFundRegister({
   };
 
   // Saved/mutated action handles
-  const handleSavePrevEdit = (e: React.FormEvent) => {
+  const handleSavePrevEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canEdit || !activeCellEdit) return;
+    if (!canEdit || !activeCellEdit || isSavingPrevEdit) return;
+
     const mId = activeCellEdit.memberId;
     const original = members.find(m => m.id === mId);
-    if (!original) return;
+
+    if (!original) {
+      showToast('Contributor not found in the current list.', 'error');
+      return;
+    }
 
     const updated = {
       ...original,
@@ -3957,13 +3965,53 @@ function FixedFundRegister({
       paidPreviousDate: cellEditPrevDate
     };
 
-    setMembers(prevMembers => {
-      const updatedList = prevMembers.map(m => m.id === mId ? updated : m);
-      PortalDatabase.set('members', updatedList);
-      return updatedList;
-    });
-    logAudit('EDIT', 'On-Sheet Adjust Previous Dues', mId, JSON.stringify(original), JSON.stringify(updated));
-    setActiveCellEdit(null);
+    setIsSavingPrevEdit(true);
+
+    try {
+      const response = await fetch('/api/admin/members', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updated),
+      });
+
+      let data: any;
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error('Server returned an invalid response.');
+      }
+
+      if (
+        !response.ok ||
+        data?.success !== true ||
+        data?.member?.id !== mId
+      ) {
+        throw new Error(
+          typeof data?.error === 'string'
+            ? data.error
+            : 'Previous dues update failed.'
+        );
+      }
+
+      setMembers(prev =>
+        prev.map(member => member.id === mId ? updated : member)
+      );
+
+      setActiveCellEdit(null);
+      showToast('Previous dues updated successfully.', 'success');
+    } catch (error) {
+      console.error('Previous dues update failed:', error);
+      showToast(
+        error instanceof Error
+          ? error.message
+          : 'Unable to update previous dues. Please try again.',
+        'error'
+      );
+    } finally {
+      setIsSavingPrevEdit(false);
+    }
   };
 
   const handleSavePaymentEdit = (shouldDelete = false) => {
@@ -4048,7 +4096,7 @@ function FixedFundRegister({
       setMembers(prevMembers => {
         let updatedList = [...prevMembers];
         const targetSNo = activeMemberEdit.targetSNo;
-        
+
         if (targetSNo && targetSNo > 0) {
           // Find current members of this fund
           const currentFundM = prevMembers.filter(m => m.fundId === fund.id);
@@ -4093,25 +4141,52 @@ function FixedFundRegister({
     setMemberToDelete(mId);
   };
 
-  const confirmDeleteMember = () => {
-    if (!canEdit || !memberToDelete) return;
-    const original = members.find(m => m.id === memberToDelete);
-    if (!original) return;
-    
-    setMembers(prevMembers => {
-      const updatedMembers = prevMembers.filter(m => m.id !== memberToDelete);
-      PortalDatabase.set('members', updatedMembers);
-      return updatedMembers;
-    });
+  const confirmDeleteMember = async () => {
+    if (!canEdit || !memberToDelete || isDeletingMember) return;
 
-    setTransactions(prevTx => {
-      const updatedTx = prevTx.filter(t => t.memberId !== memberToDelete);
-      PortalDatabase.set('transactions', updatedTx);
-      return updatedTx;
-    });
+    const memberId = memberToDelete;
+    const original = members.find(m => m.id === memberId);
 
-    logAudit('DELETE', 'Purged Contributor Profile', memberToDelete, JSON.stringify(original), 'MEMBER PURGED');
-    setMemberToDelete(null);
+    if (!original) {
+      showToast('Contributor not found in the current list.', 'error');
+      return;
+    }
+
+    setIsDeletingMember(true);
+
+    try {
+      const response = await fetch('/api/admin/members', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: memberId }),
+      });
+
+      let data: any;
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error('Server returned an invalid response.');
+      }
+
+      if (!response.ok || data?.success !== true || data?.deleted?.memberId !== memberId) {
+        throw new Error(typeof data?.error === 'string' ? data.error : 'Contributor deletion failed.');
+      }
+
+      setMembers(prev => prev.filter(member => member.id !== memberId));
+      setTransactions(prev => prev.filter(transaction => transaction.memberId !== memberId));
+      setMemberToDelete(null);
+      showToast('Contributor and related records deleted successfully.', 'success');
+    } catch (error) {
+      console.error('Member deletion failed:', error);
+      showToast(
+        error instanceof Error ? error.message : 'Unable to delete contributor. Please try again.',
+        'error'
+      );
+    } finally {
+      setIsDeletingMember(false);
+    }
   };
 
   // Profile overlay calculations
@@ -4179,7 +4254,7 @@ function FixedFundRegister({
 
   return (
     <div className="space-y-6 font-sans">
-      
+
       {/* Title & Add Members widgets */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-pine-border/40 pb-4">
         <div>
@@ -4188,8 +4263,8 @@ function FixedFundRegister({
             {fund.name} Dynamic Financial Register Sheet
           </h3>
           <p className="text-xs text-pine-text-muted mt-0.5">
-            {fund.type === 'project' 
-              ? 'Active campaign contributors, phase-wise transaction tracking audit ledger registers.' 
+            {fund.type === 'project'
+              ? 'Active campaign contributors, phase-wise transaction tracking audit ledger registers.'
               : 'Active category members, monthly transactions tracking audit ledger registers.'}
           </p>
         </div>
@@ -4208,7 +4283,7 @@ function FixedFundRegister({
             </div>
           )}
 
-          <button 
+          <button
             onClick={() => printGeneralRegistryReport(orderedMembers, currentFundMembers, transactions, monthsList, fund, getCurrentRegistryFilterLabel(), activeMonthFilter || undefined)}
             className="flex items-center gap-1.5 bg-pine-bar hover:bg-pine-hover border border-pine-border font-button font-bold text-xs uppercase text-white py-2 px-4 rounded-lg shadow-sm transition-all"
           >
@@ -4222,7 +4297,7 @@ function FixedFundRegister({
       {/* Control panel: Sorting & Comprehensive Filter Buttons */}
       <div className="bg-pine-card border border-pine-border/80 p-3 rounded-xl shadow-md font-sans">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
-          
+
           {/* Column 1: Search */}
           <div className="relative">
             <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-pine-text-muted" />
@@ -4260,11 +4335,11 @@ function FixedFundRegister({
               )}
               <option value="all-cleared" className="bg-zinc-900">Fully Cleared Dues</option>
               <option value="prev-cleared" className="bg-zinc-900">Prev-Year Cleared</option>
-              <option value="high-contributors" className="bg-zinc-900">Top Contributors ↑</option>
-              <option value="low-contributors" className="bg-zinc-900">Low Contributors ↓</option>
-              <option value="highest-amount" className="bg-zinc-900">Highest Amount first (Sab Se Zyada Paid) ↑</option>
-              <option value="lowest-amount" className="bg-zinc-900">Lowest Amount first (Sab Se Kam Paid) ↓</option>
-              <option value="enter-amount" className="bg-zinc-900">Enter Amount (Search by Amount) 🔍</option>
+              <option value="high-contributors" className="bg-zinc-900">Top Contributors â†‘</option>
+              <option value="low-contributors" className="bg-zinc-900">Low Contributors â†“</option>
+              <option value="highest-amount" className="bg-zinc-900">Highest Amount first (Sab Se Zyada Paid) â†‘</option>
+              <option value="lowest-amount" className="bg-zinc-900">Lowest Amount first (Sab Se Kam Paid) â†“</option>
+              <option value="enter-amount" className="bg-zinc-900">Enter Amount (Search by Amount) ðŸ”</option>
               <option value="ff-fully-paid" className="bg-zinc-900">Fully Paid (100% or More) ({countFFFullyPaid})</option>
               <option value="ff-75-plus" className="bg-zinc-900">75% or More Paid ({countFF75Plus})</option>
               <option value="ff-50-plus" className="bg-zinc-900">50% or More Paid ({countFF50Plus})</option>
@@ -4301,8 +4376,8 @@ function FixedFundRegister({
                 type="button"
                 onClick={() => setSortBy('sr')}
                 className={`flex-1 py-1.5 px-2.5 text-[10px] font-button rounded-l-md border ${
-                  sortBy === 'sr' 
-                    ? 'bg-pine-btn border-pine-btn text-white font-bold' 
+                  sortBy === 'sr'
+                    ? 'bg-pine-btn border-pine-btn text-white font-bold'
                     : 'bg-pine-bar/40 border-pine-border text-pine-text-muted hover:bg-pine-hover/10'
                 }`}
               >
@@ -4312,8 +4387,8 @@ function FixedFundRegister({
                 type="button"
                 onClick={() => setSortBy('name')}
                 className={`flex-1 py-1.5 px-2.5 text-[10px] font-button rounded-r-md border-t border-b border-r ${
-                  sortBy === 'name' 
-                    ? 'bg-pine-btn border-pine-btn text-white font-bold' 
+                  sortBy === 'name'
+                    ? 'bg-pine-btn border-pine-btn text-white font-bold'
                     : 'bg-pine-bar/40 border-pine-border text-pine-text-muted hover:bg-pine-hover/10'
                 }`}
               >
@@ -4348,7 +4423,7 @@ function FixedFundRegister({
             <thead>
               <tr className="bg-[var(--color-pine-bar)] sticky top-0 z-30 text-pine-text-heading font-button text-[8px] xs:text-[9px] sm:text-[10px] uppercase tracking-tight border-b border-pine-border select-none">
                 <th className="py-1 px-1 sm:py-2.5 sm:px-3 sticky left-0 bg-[var(--color-pine-bar)] z-40 border-r border-pine-border text-center w-8 sm:w-12">Sr</th>
-                <th className="py-1 px-1.5 sm:py-2.5 sm:px-4 sticky left-10 sm:left-12 bg-[var(--color-pine-bar)] z-40 text-left border-r border-pine-border w-28 sm:w-52">Donor Name / نام</th>
+                <th className="py-1 px-1.5 sm:py-2.5 sm:px-4 sticky left-10 sm:left-12 bg-[var(--color-pine-bar)] z-40 text-left border-r border-pine-border w-28 sm:w-52">Donor Name / Ù†Ø§Ù…</th>
                 {fund.type !== 'project' && (
                   <>
                     <th className="py-1 px-1 sm:py-2.5 sm:px-3 text-center">Prev Remaining</th>
@@ -4362,7 +4437,7 @@ function FixedFundRegister({
                     <th className="py-1 px-1 sm:py-2.5 sm:px-3 text-center bg-emerald-950/40 text-emerald-400 border-r border-pine-border">Khatm Date</th>
                   </>
                 )}
-                
+
                 {/* Scrollable Month pivots headers */}
                 {monthsList.map((m) => (
                   <React.Fragment key={m}>
@@ -4370,7 +4445,7 @@ function FixedFundRegister({
                     <th className="py-1 px-1 sm:py-2.5 sm:px-3 text-center bg-pine-hover/5 border-r border-pine-border">Pay Date</th>
                   </React.Fragment>
                 ))}
-                
+
                 <th className="py-1 px-1.5 sm:py-2.5 sm:px-4 text-center border-l border-pine-border bg-emerald-950/15">Required</th>
                 <th className="py-1 px-1.5 sm:py-2.5 sm:px-4 text-center bg-emerald-950/15">Paid Total</th>
                 <th className="py-1 px-1.5 sm:py-2.5 sm:px-4 text-center bg-emerald-950/15">Balance Due</th>
@@ -4396,7 +4471,7 @@ function FixedFundRegister({
                     {/* Sticky S# Column with Admin delete option */}
                     <td className="py-0.5 px-0.5 sm:py-2 sm:px-2.5 text-center font-mono text-pine-text-muted sticky left-0 bg-[var(--color-pine-bar)] z-20 border-r border-pine-border w-8 sm:w-12 text-[8.5px] xs:text-[9.5px] sm:text-xs">
                       {canEdit ? (
-                        <button 
+                        <button
                           onClick={() => handleDeleteMember(m.id)}
                           className="text-rose-450 hover:text-rose-300 p-0.5 sm:p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                           title="Purge contributor record"
@@ -4409,7 +4484,7 @@ function FixedFundRegister({
 
                     {/* Sticky Contributor Name with double control option */}
                     <td className="py-0.5 px-1 sm:py-2 sm:px-3.5 font-sans font-semibold sticky left-10 sm:left-12 bg-[var(--color-pine-bar)] z-20 border-r border-pine-border text-white flex items-center justify-between gap-1 w-28 sm:w-52 text-[8.5px] xs:text-[9.5px] sm:text-xs">
-                      <span 
+                      <span
                         onClick={() => setSelectedProfileId(m.id)}
                         className="hover:underline cursor-pointer hover:text-pine-btn-hover truncate max-w-[80px] sm:max-w-none block"
                         title="Click to view Statement receipts logs"
@@ -4417,7 +4492,7 @@ function FixedFundRegister({
                         {m.name}
                       </span>
                       {canEdit && (
-                        <button 
+                        <button
                           onClick={() => setActiveMemberEdit({
                             memberId: m.id,
                             name: m.name,
@@ -4438,7 +4513,7 @@ function FixedFundRegister({
                     {fund.type !== 'project' && (
                       <>
                         {/* Prev Year Remaining Dues */}
-                        <td 
+                        <td
                           onClick={() => canEdit ? setActiveCellEdit({ memberId: m.id, type: 'prev' }) : null}
                           className={`py-0.5 px-0.5 sm:py-2 sm:px-2.5 text-center font-bold text-rose-350 text-[8.5px] xs:text-[9.5px] sm:text-xs ${
                             canEdit ? 'hover:bg-pine-btn/25 hover:text-white cursor-pointer' : ''
@@ -4448,7 +4523,7 @@ function FixedFundRegister({
                         </td>
 
                         {/* Prev Year Paid Amount */}
-                        <td 
+                        <td
                           onClick={() => canEdit ? setActiveCellEdit({ memberId: m.id, type: 'prev' }) : null}
                           className={`py-0.5 px-0.5 sm:py-2 sm:px-2.5 text-center font-bold text-emerald-455 text-[8.5px] xs:text-[9.5px] sm:text-xs ${
                             canEdit ? 'hover:bg-pine-btn/25 hover:text-white cursor-pointer' : ''
@@ -4458,7 +4533,7 @@ function FixedFundRegister({
                         </td>
 
                         {/* Prev Year Payment date */}
-                        <td 
+                        <td
                           onClick={() => canEdit ? setActiveCellEdit({ memberId: m.id, type: 'prev' }) : null}
                           className={`py-0.5 px-0.5 sm:py-2 sm:px-2.5 text-center font-mono text-[8px] sm:text-[10px] text-zinc-400 border-r border-pine-border text-[8.5px] xs:text-[9.5px] sm:text-xs ${
                             canEdit ? 'hover:bg-pine-btn/25 hover:text-white cursor-pointer' : ''
@@ -4472,7 +4547,7 @@ function FixedFundRegister({
                     {/* Khatm Quran section (Masjid only) */}
                     {fund.type === 'masjid' && (
                       <>
-                        <td 
+                        <td
                           onClick={() => canEdit ? setActiveCellEdit({ memberId: m.id, type: 'khatm' }) : null}
                           className={`py-0.5 px-0.5 sm:py-2 sm:px-2.5 text-center font-bold font-sans bg-emerald-950/10 text-emerald-400 text-[8.5px] xs:text-[9.5px] sm:text-xs ${
                             canEdit ? 'hover:bg-emerald-800/40 cursor-pointer' : ''
@@ -4480,7 +4555,7 @@ function FixedFundRegister({
                         >
                           {khatmVal > 0 ? `${khatmVal.toLocaleString()} Rs` : '-'}
                         </td>
-                        <td 
+                        <td
                           onClick={() => canEdit ? setActiveCellEdit({ memberId: m.id, type: 'khatm' }) : null}
                           className={`py-0.5 px-0.5 sm:py-2 sm:px-2.5 text-center font-mono text-[8px] sm:text-[10px] text-zinc-400 bg-emerald-950/10 border-r border-pine-border text-[8.5px] xs:text-[9.5px] sm:text-xs ${
                             canEdit ? 'hover:bg-emerald-800/40 cursor-pointer' : ''
@@ -4497,7 +4572,7 @@ function FixedFundRegister({
                       const pDate = getMonthDate(m.id, month);
                       return (
                         <React.Fragment key={month}>
-                          <td 
+                          <td
                             onClick={() => canEdit ? setActiveCellEdit({ memberId: m.id, type: 'month', monthKey: month }) : null}
                             className={`py-0.5 px-0.5 sm:py-2 sm:px-2.5 text-center font-bold border-l border-zinc-700/40 text-white text-[8.5px] xs:text-[9.5px] sm:text-xs ${
                               canEdit ? 'hover:bg-pine-btn/30 cursor-pointer' : ''
@@ -4505,7 +4580,7 @@ function FixedFundRegister({
                           >
                             {amount > 0 ? `${amount.toLocaleString()} Rs` : '-'}
                           </td>
-                          <td 
+                          <td
                             onClick={() => canEdit ? setActiveCellEdit({ memberId: m.id, type: 'month', monthKey: month }) : null}
                             className={`py-0.5 px-0.5 sm:py-2 sm:px-2.5 text-center font-mono text-zinc-450 text-[8px] sm:text-[10px] border-r border-zinc-700/40 text-[8.5px] xs:text-[9.5px] sm:text-xs ${
                               canEdit ? 'hover:bg-pine-btn/30 cursor-pointer' : ''
@@ -4527,7 +4602,7 @@ function FixedFundRegister({
                     <td className={`py-0.5 px-1 sm:py-2 sm:px-3.5 text-center font-extrabold bg-emerald-950/5 text-[8.5px] xs:text-[9.5px] sm:text-xs ${balance <= 0 ? 'text-blue-400' : 'text-rose-450'}`}>
                       {balance <= 0 ? 'CLEARED' : `${balance.toLocaleString()} Rs`}
                     </td>
-                    
+
                     {/* Contributor Mobile */}
                     <td className="py-0.5 px-1 sm:py-2 sm:px-3.5 text-right font-mono text-zinc-400 border-l border-pine-border text-[8.5px] xs:text-[9.5px] sm:text-xs">
                       {m.phone}
@@ -4547,7 +4622,7 @@ function FixedFundRegister({
                   <td className="py-1 px-1.5 sm:py-2.5 sm:px-3.5 sticky left-10 sm:left-12 bg-[var(--color-pine-bar)] z-40 border-r border-pine-border text-left truncate font-medium text-[8.5px] xs:text-[9px] sm:text-[10.5px] w-28 sm:w-52">
                     {orderedMembers.length} contributors
                   </td>
-                  
+
                   {/* Prev dues sums */}
                   {fund.type !== 'project' && (
                     <>
@@ -4603,11 +4678,11 @@ function FixedFundRegister({
       {activeCellEdit && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-gradient-to-br from-pine-card to-pine-bar border-2 border-pine-border p-6 rounded-2xl relative shadow-2xl font-sans text-white animate-fade-in">
-            <button 
+            <button
               onClick={() => setActiveCellEdit(null)}
               className="absolute top-4 right-4 text-pine-text-muted hover:text-white"
             >
-              ✕
+              âœ•
             </button>
 
             {/* Header description */}
@@ -4633,7 +4708,7 @@ function FixedFundRegister({
                     className="w-full bg-pine-bar/60 border border-pine-border py-2 px-3 text-xs text-white rounded-lg focus:outline-none"
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-[11px] uppercase tracking-wider text-pine-text-body mb-1">Previous Year Paid Amount (Rs)</label>
                   <input
@@ -4656,14 +4731,16 @@ function FixedFundRegister({
                 <div className="pt-2 flex gap-3">
                   <button
                     type="submit"
-                    className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 font-button uppercase text-[11px] text-white rounded-lg shadow-md font-bold"
+                    disabled={isSavingPrevEdit}
+                    className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 font-button uppercase text-[11px] text-white rounded-lg shadow-md font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Save Prev Dues Settings
+                    {isSavingPrevEdit ? 'Saving...' : 'Save Prev Dues Settings'}
                   </button>
                   <button
                     type="button"
+                    disabled={isSavingPrevEdit}
                     onClick={() => setActiveCellEdit(null)}
-                    className="px-4 py-2 border border-pine-border hover:bg-pine-hover text-white rounded-lg font-bold text-[11px]"
+                    className="px-4 py-2 border border-pine-border hover:bg-pine-hover text-white rounded-lg font-bold text-[11px] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Cancel
                   </button>
@@ -4679,7 +4756,7 @@ function FixedFundRegister({
                     onChange={(e) => setCellEditAmount((e.target.value === '' ? '' : Number(e.target.value)) as any)}
                     className="w-full bg-pine-bar/60 border border-pine-border py-2 px-3 text-xs text-white rounded-lg font-mono focus:outline-none"
                   />
-                  
+
                   {/* Preset Tags */}
                   <div className="flex gap-2.5 mt-2">
                     { (fund.type === 'bazm' ? [100, 200, 300, 400] : fund.type === 'masjid' ? [400, 500, 1000, 2000] : [1000, 2000, 3000, 5000]).map((tVal) => (
@@ -4740,11 +4817,11 @@ function FixedFundRegister({
       {activeMemberEdit && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-gradient-to-br from-pine-card to-pine-bar border-2 border-pine-border p-6 rounded-2xl relative shadow-2xl font-sans text-white animate-fade-in text-xs">
-            <button 
+            <button
               onClick={() => setActiveMemberEdit(null)}
               className="absolute top-4 right-4 text-pine-text-muted hover:text-white"
             >
-              ✕
+              âœ•
             </button>
 
             {/* Header description */}
@@ -4892,14 +4969,16 @@ function FixedFundRegister({
             </p>
             <div className="flex flex-col gap-3">
               <button
-                onClick={() => confirmDeleteMember()}
-                className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white font-button font-bold rounded-2xl transition-all shadow-lg shadow-rose-950/40"
+                onClick={confirmDeleteMember}
+                disabled={isDeletingMember}
+                className="w-full py-4 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-button font-bold rounded-2xl transition-all shadow-lg shadow-rose-950/40"
               >
-                Yes, Purge Record
+                {isDeletingMember ? 'Deleting...' : 'Yes, Purge Record'}
               </button>
               <button
                 onClick={() => setMemberToDelete(null)}
-                className="w-full py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 font-button font-bold rounded-2xl transition-all"
+                disabled={isDeletingMember}
+                className="w-full py-3 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-400 font-button font-bold rounded-2xl transition-all"
               >
                 No, Cancel
               </button>
@@ -4912,11 +4991,11 @@ function FixedFundRegister({
       {selectedProfileId && profileMember && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="w-full max-w-2xl bg-gradient-to-br from-pine-card to-pine-bar border border-pine-border p-8 rounded-2xl relative shadow-2xl text-white">
-            <button 
+            <button
               onClick={() => setSelectedProfileId(null)}
               className="absolute top-4 right-4 text-pine-text-muted hover:text-white"
             >
-              ✕
+              âœ•
             </button>
 
             <div className="flex gap-4 items-center mb-6 border-b border-pine-border pb-4">
@@ -4979,9 +5058,9 @@ function FixedFundRegister({
               </table>
             </div>
           </div>
-            
+
             <div className="mt-6 flex justify-end gap-3">
-              <button 
+              <button
                 type="button"
                 onClick={() => {
                   if (profileMember) {
@@ -4992,7 +5071,7 @@ function FixedFundRegister({
               >
                 <Printer className="w-3.5 h-3.5" /> Print Single Person Report
               </button>
-              <MagneticButton 
+              <MagneticButton
                 onClick={() => {
                   if (profileMember) {
                     printMemberStatement(profileMember, profileTransactions, monthsList, fund.name, fund);
@@ -5013,7 +5092,7 @@ function FixedFundRegister({
           {/* Print Header */}
           <div className="border-b-4 border-double border-zinc-900 pb-4 text-center">
             <h2 className="text-xl font-black uppercase tracking-wider text-zinc-900">{orgInfo.orgName}</h2>
-            <h3 className="text-xs font-bold tracking-widest text-zinc-650 mt-1 uppercase">{orgInfo.individualStatementTitle} — {fund.name.toUpperCase()}</h3>
+            <h3 className="text-xs font-bold tracking-widest text-zinc-650 mt-1 uppercase">{orgInfo.individualStatementTitle} â€” {fund.name.toUpperCase()}</h3>
             <div className="text-[9px] font-mono text-zinc-500 mt-1.5">
               Report Generated: {formatDateTimeStr(new Date())} | Account Status Summary
             </div>
@@ -5022,22 +5101,22 @@ function FixedFundRegister({
           {/* Member Profile info block */}
           <div className="relative border border-zinc-300 rounded-xl p-5 my-6 bg-zinc-50/50 grid grid-cols-2 gap-4 text-xs">
             <div>
-              <p className="text-[10px] uppercase text-zinc-500 font-bold">Contributor Details / ممبر کی معلومات</p>
+              <p className="text-[10px] uppercase text-zinc-500 font-bold">Contributor Details / Ù…Ù…Ø¨Ø± Ú©ÛŒ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª</p>
               <p className="text-base font-black text-zinc-900 mt-0.5">{profileMember.name}</p>
               <p className="text-zinc-600 font-mono mt-0.5">Phone: {profileMember.phone || 'None Provided'}</p>
               <p className="text-zinc-600 font-mono">Registry Category: {fund.name}</p>
             </div>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div className="border border-zinc-300 bg-white rounded p-1.5">
-                <span className="text-[9px] text-zinc-500 uppercase block">Annual Goal (ہدف)</span>
+                <span className="text-[9px] text-zinc-500 uppercase block">Annual Goal (ÛØ¯Ù)</span>
                 <span className="text-xs font-mono font-bold text-zinc-900">{profileMember.requiredAmount.toLocaleString()} Rs</span>
               </div>
               <div className="border border-zinc-300 bg-white rounded p-1.5">
-                <span className="text-[9px] text-zinc-500 uppercase block">Paid Total (موصول)</span>
+                <span className="text-[9px] text-zinc-500 uppercase block">Paid Total (Ù…ÙˆØµÙˆÙ„)</span>
                 <span className="text-xs font-mono font-bold text-zinc-900">{profilePaidSum.toLocaleString()} Rs</span>
               </div>
               <div className="border border-zinc-300 bg-white rounded col-span-2 p-1.5">
-                <span className="text-[9px] text-zinc-500 uppercase block">Remaining Balance Dues (بقایا واجب الادا رقم)</span>
+                <span className="text-[9px] text-zinc-500 uppercase block">Remaining Balance Dues (Ø¨Ù‚Ø§ÛŒØ§ ÙˆØ§Ø¬Ø¨ Ø§Ù„Ø§Ø¯Ø§ Ø±Ù‚Ù…)</span>
                 <span className="text-sm font-mono font-black text-zinc-900">
                   {(profileMember.requiredAmount - profilePaidSum).toLocaleString()} Rs
                 </span>
@@ -5060,14 +5139,14 @@ function FixedFundRegister({
                 </div>
                 <div>
                   <span className="text-[9px] text-zinc-500 block">Payment Date</span>
-                  <span className="font-mono">{formatDateStr(profileMember.paidPreviousDate) || '—'}</span>
+                  <span className="font-mono">{formatDateStr(profileMember.paidPreviousDate) || 'â€”'}</span>
                 </div>
               </div>
             </div>
           )}
 
           {/* Complete tabular monthly breakdown */}
-          <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-800 mb-2 border-b border-zinc-300 pb-1">Combined Monthly Contribution Ledger — 12 Months Registry</h4>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-800 mb-2 border-b border-zinc-300 pb-1">Combined Monthly Contribution Ledger â€” 12 Months Registry</h4>
           <table className="w-full text-left font-mono text-xs border-collapse">
             <thead>
               <tr className="bg-zinc-100 border-t border-b border-zinc-400 text-zinc-900">
@@ -5087,9 +5166,9 @@ function FixedFundRegister({
                       {month}
                     </td>
                     <td className="py-2 px-4 text-center font-bold text-zinc-950">
-                      {amt > 0 ? `${amt.toLocaleString()} Rs` : '—'}
+                      {amt > 0 ? `${amt.toLocaleString()} Rs` : 'â€”'}
                     </td>
-                    <td className="py-2 px-4 text-right text-zinc-500 font-mono text-[11px]">{d || '—'}</td>
+                    <td className="py-2 px-4 text-right text-zinc-500 font-mono text-[11px]">{d || 'â€”'}</td>
                   </tr>
                 );
               })}
@@ -5104,7 +5183,7 @@ function FixedFundRegister({
           {/* Print Header */}
           <div className="border-b-4 border-double border-zinc-900 pb-4 text-center">
             <h2 className="text-xl font-black uppercase tracking-wider text-zinc-900">{orgInfo.orgName}</h2>
-            <h3 className="text-xs font-bold tracking-widest text-zinc-650 mt-1 uppercase">{orgInfo.generalLedgerTitle} — {fund.name.toUpperCase()}</h3>
+            <h3 className="text-xs font-bold tracking-widest text-zinc-650 mt-1 uppercase">{orgInfo.generalLedgerTitle} â€” {fund.name.toUpperCase()}</h3>
             <div className="text-[9px] font-mono text-zinc-500 mt-1.5">
               Report Generated: {formatDateTimeStr(new Date())} | Active filter results: {orderedMembers.length} contributors
             </div>
@@ -5183,14 +5262,14 @@ function FixedFundRegister({
                     <td className="py-1 px-2 border-r border-zinc-300 font-sans font-semibold text-zinc-950">{m.name}</td>
                     {fund.type !== 'project' && (
                       <td className="py-1 px-1 border-r border-zinc-300 text-center font-mono text-zinc-650">
-                        {m.remainingPrevious > 0 ? `${m.remainingPrevious}` : '—'}
+                        {m.remainingPrevious > 0 ? `${m.remainingPrevious}` : 'â€”'}
                       </td>
                     )}
                     {monthsList.map(month => {
                       const amt = getMonthPayment(m.id, month);
                       return (
                         <td key={month} className="py-1 px-1 border-r border-zinc-300 text-center font-bold">
-                          {amt > 0 ? amt : '—'}
+                          {amt > 0 ? amt : 'â€”'}
                         </td>
                       );
                     })}
@@ -5242,7 +5321,7 @@ function OtherFundRegister(props: any) {
   const [passwordModalPurpose, setPasswordModalPurpose] = useState<'unlock' | 'add' | 'edit-delete'>('unlock');
   const [customPasswordInput, setCustomPasswordInput] = useState('');
   const [passwordErrorMsg, setPasswordErrorMsg] = useState('');
-  
+
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
 
@@ -5373,7 +5452,7 @@ function OtherFundRegister(props: any) {
     });
 
     logAudit('ADD', 'Direct Other Inflow Donation Logged', entry.id, '', JSON.stringify(entry));
-    
+
     // reset form fields
     setNewSource('');
     setNewAmount('');
@@ -5428,7 +5507,7 @@ function OtherFundRegister(props: any) {
     const sTerm = searchTerm.toLowerCase();
     const matchSearch = o.source.toLowerCase().includes(sTerm) || o.details.toLowerCase().includes(sTerm);
     if (!matchSearch) return false;
-    
+
     if (selectedMonthIdx !== null) {
       if (selectedMonthIdx === 'additional') {
         if (o.monthKey) return false;
@@ -5450,13 +5529,13 @@ function OtherFundRegister(props: any) {
   // Apply sorting based on sortType
   const groupedSources = React.useMemo(() => {
     const groups: Record<string, { source: string; sourceId: string; totalAmount: number; entries: OtherFundEntry[] }> = {};
-    
+
     // Group all filtered others
     filteredOthers.forEach(o => {
       // Group by explicit sourceId or fallback to its own id if unassigned
       const key = o.sourceId || o.id;
       const originalSource = (o.source || 'Unknown').trim();
-      
+
       if (!groups[key]) {
         groups[key] = { source: originalSource, sourceId: key, totalAmount: 0, entries: [] };
       }
@@ -5471,17 +5550,17 @@ function OtherFundRegister(props: any) {
     } else if (sortType === 'lowest-amount') {
       result.sort((a, b) => a.totalAmount - b.totalAmount);
     }
-    
+
     // Within each group, sort entries by date oldest to newest
     result.forEach(group => {
       group.entries.sort((a, b) => (parseDateToTimestamp(a.date)) - (parseDateToTimestamp(b.date)));
     });
-    
+
     return result;
   }, [filteredOthers, sortType]);
 
   const [expandedSources, setExpandedSources] = useState<Record<string, boolean>>({});
-  
+
   const toggleSource = (key: string) => {
     setExpandedSources(prev => ({...prev, [key]: !prev[key]}));
   };
@@ -5584,7 +5663,7 @@ function OtherFundRegister(props: any) {
           <div className="flex items-center gap-3">
             <Eye className="w-5 h-5 text-emerald-400 shrink-0" />
             <div>
-              <p className="font-bold text-white uppercase tracking-wider">Public View-Only Mode / صرف دیکھنے کا موڈ</p>
+              <p className="font-bold text-white uppercase tracking-wider">Public View-Only Mode / ØµØ±Ù Ø¯ÛŒÚ©Ú¾Ù†Û’ Ú©Ø§ Ù…ÙˆÚˆ</p>
               <p className="text-[10px] text-zinc-400">Other donations records sirf dekhne (SEEN) ke liye hain. Public website se kisi qism ki tabdeeli ya indraj nahi kiya ja sakta.</p>
             </div>
           </div>
@@ -5597,7 +5676,7 @@ function OtherFundRegister(props: any) {
           <div className="flex items-center gap-3">
             <Lock className="w-5 h-5 text-yellow-500 shrink-0" />
             <div>
-              <p className="font-bold text-white uppercase tracking-wider">Committee Admin Mode is Locked / ایڈمن موڈ مقفل ہے</p>
+              <p className="font-bold text-white uppercase tracking-wider">Committee Admin Mode is Locked / Ø§ÛŒÚˆÙ…Ù† Ù…ÙˆÚˆ Ù…Ù‚ÙÙ„ ÛÛ’</p>
               <p className="text-[10px] text-zinc-400">Other donations ko add, edit ya delete karne ke liye password (habib786) enter karein.</p>
             </div>
           </div>
@@ -5610,7 +5689,7 @@ function OtherFundRegister(props: any) {
             }}
             className="bg-yellow-500 hover:bg-yellow-400 text-black font-bold text-[10px] uppercase px-3 py-1.5 rounded-lg transition-all shrink-0 cursor-pointer"
           >
-            Unlock Now / انلاک کریں
+            Unlock Now / Ø§Ù†Ù„Ø§Ú© Ú©Ø±ÛŒÚº
           </button>
         </div>
       )}
@@ -5626,7 +5705,7 @@ function OtherFundRegister(props: any) {
               onClick={() => setShowAddForm(!showAddForm)}
               className="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 border border-pine-border font-button font-bold text-xs uppercase text-white py-2 px-4 rounded-lg shadow-sm transition-all cursor-pointer"
             >
-              {showAddForm ? <X className="w-4 h-4 text-rose-450" /> : <Plus className="w-4 h-4 text-emerald-400" />} 
+              {showAddForm ? <X className="w-4 h-4 text-rose-450" /> : <Plus className="w-4 h-4 text-emerald-400" />}
               {showAddForm ? "Close Form" : "Add Other Donation"}
             </button>
           ) : (
@@ -5634,7 +5713,7 @@ function OtherFundRegister(props: any) {
               <Eye className="w-3.5 h-3.5 text-emerald-400" /> View-Only Mode
             </div>
           )}
-          <button 
+          <button
             onClick={() => printOtherDonationsStatement(groupedSources, currentFilterLabel(), fund)}
             className="flex items-center gap-1.5 bg-pine-bar hover:bg-pine-hover border border-pine-border font-button font-bold text-xs uppercase text-white py-2 px-4 rounded-lg shadow-sm transition-all"
           >
@@ -5704,10 +5783,10 @@ function OtherFundRegister(props: any) {
                 <div>
                   <label className="block text-[10px] uppercase text-emerald-400 font-bold tracking-wider flex items-center gap-1.5">
                     <ArrowUpDown className="w-3.5 h-3.5 text-emerald-400" />
-                    نمبر شمار / Serial Number (Sr. No)
+                    Ù†Ù…Ø¨Ø± Ø´Ù…Ø§Ø± / Serial Number (Sr. No)
                   </label>
                   <p className="text-[10px] text-zinc-400 mt-0.5">
-                    (خالی چھوڑنے پر خودکار نمبر <span className="text-emerald-400 font-mono font-bold">#{fundDistinctSources.length + 1}</span> پر آئے گا، یا کوئی بھی نمبر جیسے 21 لکھ دیں)
+                    (Ø®Ø§Ù„ÛŒ Ú†Ú¾ÙˆÚ‘Ù†Û’ Ù¾Ø± Ø®ÙˆØ¯Ú©Ø§Ø± Ù†Ù…Ø¨Ø± <span className="text-emerald-400 font-mono font-bold">#{fundDistinctSources.length + 1}</span> Ù¾Ø± Ø¢Ø¦Û’ Ú¯Ø§ØŒ ÛŒØ§ Ú©ÙˆØ¦ÛŒ Ø¨Ú¾ÛŒ Ù†Ù…Ø¨Ø± Ø¬ÛŒØ³Û’ 21 Ù„Ú©Ú¾ Ø¯ÛŒÚº)
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -5810,10 +5889,10 @@ function OtherFundRegister(props: any) {
               onChange={(e) => setSortType(e.target.value)}
               className="w-full bg-pine-bar/60 border border-pine-border text-xs rounded-lg text-white pl-3 pr-8 py-1.5 focus:outline-none focus:border-pine-btn cursor-pointer appearance-none font-semibold text-ellipsis"
             >
-              <option value="none" className="bg-zinc-900">Default Custom Order (قدرتی ترتیب / نمبر شمار)</option>
-              <option value="highest-amount" className="bg-zinc-900">Highest Amount first (Sab Se Zyada) ↑</option>
-              <option value="lowest-amount" className="bg-zinc-900">Lowest Amount first (Sab Se Kam) ↓</option>
-              <option value="enter-amount" className="bg-zinc-900">Enter Amount (Search by Amount) 🔍</option>
+              <option value="none" className="bg-zinc-900">Default Custom Order (Ù‚Ø¯Ø±ØªÛŒ ØªØ±ØªÛŒØ¨ / Ù†Ù…Ø¨Ø± Ø´Ù…Ø§Ø±)</option>
+              <option value="highest-amount" className="bg-zinc-900">Highest Amount first (Sab Se Zyada) â†‘</option>
+              <option value="lowest-amount" className="bg-zinc-900">Lowest Amount first (Sab Se Kam) â†“</option>
+              <option value="enter-amount" className="bg-zinc-900">Enter Amount (Search by Amount) ðŸ”</option>
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-pine-text-muted">
               <Sliders className="w-3.5 h-3.5" />
@@ -5867,7 +5946,7 @@ function OtherFundRegister(props: any) {
                               setTargetRankInput(String(groupIdx + 1));
                             }}
                             className="bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/50 hover:border-emerald-400 font-mono text-[10px] px-2 py-0.5 rounded-full font-bold transition-all cursor-pointer shadow-sm flex items-center gap-1"
-                            title="Click to Change Serial # (نمبر شمار تبدیل کریں)"
+                            title="Click to Change Serial # (Ù†Ù…Ø¨Ø± Ø´Ù…Ø§Ø± ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚº)"
                           >
                             <span>#{groupIdx + 1}</span>
                             <ArrowUpDown className="w-2.5 h-2.5 opacity-70" />
@@ -5877,7 +5956,7 @@ function OtherFundRegister(props: any) {
                             #{groupIdx + 1}
                           </span>
                         )}
-                        <button 
+                        <button
                           onClick={() => toggleSource(group.sourceId)}
                           className="flex items-center gap-1 hover:text-white transition-colors"
                         >
@@ -5904,7 +5983,7 @@ function OtherFundRegister(props: any) {
                             >
                               <Plus className="w-3 h-3" /> Add Entry
                             </button>
-                            
+
                             {/* Direct Set Serial # Button */}
                             <button
                               type="button"
@@ -5913,7 +5992,7 @@ function OtherFundRegister(props: any) {
                                 setTargetRankInput(String(groupIdx + 1));
                               }}
                               className="px-2 py-0.5 text-[9px] font-mono font-bold bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-500/30 rounded flex items-center gap-1 transition-colors cursor-pointer"
-                              title="Change Serial # / Position (نمبر شمار تبدیل کریں)"
+                              title="Change Serial # / Position (Ù†Ù…Ø¨Ø± Ø´Ù…Ø§Ø± ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚº)"
                             >
                               <ArrowUpDown className="w-2.5 h-2.5" />
                               <span>Sr #{groupIdx + 1}</span>
@@ -5979,7 +6058,7 @@ function OtherFundRegister(props: any) {
                               </button>
                             </>
                           ) : (
-                            <span className="text-zinc-600 text-xs select-none">—</span>
+                            <span className="text-zinc-600 text-xs select-none">â€”</span>
                           )}
                         </div>
                       </td>
@@ -6011,13 +6090,13 @@ function OtherFundRegister(props: any) {
                 <ArrowUpDown className="w-6 h-6 text-emerald-400" />
               </div>
               <h3 className="text-sm font-button uppercase font-extrabold text-white tracking-wider">
-                سورس کا نمبر شمار تبدیل کریں
+                Ø³ÙˆØ±Ø³ Ú©Ø§ Ù†Ù…Ø¨Ø± Ø´Ù…Ø§Ø± ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚº
               </h3>
               <p className="text-xs text-emerald-300 font-bold mt-1">
                 "{reorderModalSource.source}"
               </p>
               <p className="text-[11px] text-pine-text-muted mt-1 font-sans">
-                موجودہ نمبر: <span className="font-bold text-white font-mono">#{reorderModalSource.currentRank}</span> (کل سورسز: {fundDistinctSources.length})
+                Ù…ÙˆØ¬ÙˆØ¯Û Ù†Ù…Ø¨Ø±: <span className="font-bold text-white font-mono">#{reorderModalSource.currentRank}</span> (Ú©Ù„ Ø³ÙˆØ±Ø³Ø²: {fundDistinctSources.length})
               </p>
             </div>
 
@@ -6030,7 +6109,7 @@ function OtherFundRegister(props: any) {
             }} className="space-y-4">
               <div>
                 <label className="block text-[10px] uppercase text-zinc-300 mb-1 font-bold">
-                  نیا مطلوبہ نمبر شمار داخل کریں (1 تا {fundDistinctSources.length}):
+                  Ù†ÛŒØ§ Ù…Ø·Ù„ÙˆØ¨Û Ù†Ù…Ø¨Ø± Ø´Ù…Ø§Ø± Ø¯Ø§Ø®Ù„ Ú©Ø±ÛŒÚº (1 ØªØ§ {fundDistinctSources.length}):
                 </label>
                 <input
                   type="number"
@@ -6040,7 +6119,7 @@ function OtherFundRegister(props: any) {
                   value={targetRankInput}
                   onChange={(e) => setTargetRankInput(e.target.value)}
                   className="w-full bg-pine-bar border border-emerald-500/50 py-2.5 px-3 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-400 font-mono text-center font-bold"
-                  placeholder={`مثلاً 21`}
+                  placeholder={`Ù…Ø«Ù„Ø§Ù‹ 21`}
                   autoFocus
                 />
               </div>
@@ -6054,13 +6133,13 @@ function OtherFundRegister(props: any) {
                   }}
                   className="flex-1 py-2 border border-pine-border hover:bg-pine-hover text-xs text-zinc-300 rounded-lg font-bold"
                 >
-                  منسوخ (Cancel)
+                  Ù…Ù†Ø³ÙˆØ® (Cancel)
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-xs text-white rounded-lg font-bold shadow-lg shadow-emerald-950/30"
                 >
-                  نمبر تبدیل کریں (Save)
+                  Ù†Ù…Ø¨Ø± ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚº (Save)
                 </button>
               </div>
             </form>
@@ -6112,7 +6191,7 @@ function OtherFundRegister(props: any) {
 
               <div>
                 <label className="block text-[10px] uppercase text-zinc-400 mb-1">Source / Contributor Name</label>
-                <input 
+                <input
                   type="text"
                   required
                   value={editingEntry.source}
@@ -6124,7 +6203,7 @@ function OtherFundRegister(props: any) {
 
               <div>
                 <label className="block text-[10px] uppercase text-zinc-400 mb-1">Registered Amount (Rs)</label>
-                <input 
+                <input
                   type="number"
                   required
                   value={editingEntry.amount}
@@ -6135,7 +6214,7 @@ function OtherFundRegister(props: any) {
 
               <div>
                 <label className="block text-[10px] uppercase text-zinc-400 mb-1">Reference / Details</label>
-                <textarea 
+                <textarea
                   value={editingEntry.details}
                   onChange={(e) => setEditingEntry({ ...editingEntry, details: e.target.value })}
                   placeholder="Voucher or other description..."
@@ -6168,7 +6247,7 @@ function OtherFundRegister(props: any) {
       {isAdminView && passwordModalOpen && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in">
           <div className="max-w-md w-full bg-gradient-to-br from-pine-card to-pine-bar border-2 border-yellow-500/40 p-8 rounded-2xl shadow-2xl relative">
-            <button 
+            <button
               onClick={() => {
                 setPasswordModalOpen(false);
                 setPasswordErrorMsg('');
@@ -6176,7 +6255,7 @@ function OtherFundRegister(props: any) {
               }}
               className="absolute top-4 right-4 text-pine-text-muted hover:text-white"
             >
-              ✕
+              âœ•
             </button>
             <div className="text-center mb-6">
               <div className="w-12 h-12 bg-yellow-500/15 border border-yellow-500/30 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -6184,10 +6263,10 @@ function OtherFundRegister(props: any) {
               </div>
               <h3 className="text-lg font-heading font-extrabold text-white uppercase tracking-wider">Committee Admin Verify</h3>
               <p className="text-xs text-pine-text-muted mt-1.5 leading-relaxed">
-                {passwordModalPurpose === 'unlock' 
-                  ? 'Other donations ko add, edit ya delete karne ke liye passcode enter karein.' 
-                  : passwordModalPurpose === 'add' 
-                    ? 'Nayi donation add karne ke liye passcode enter karein.' 
+                {passwordModalPurpose === 'unlock'
+                  ? 'Other donations ko add, edit ya delete karne ke liye passcode enter karein.'
+                  : passwordModalPurpose === 'add'
+                    ? 'Nayi donation add karne ke liye passcode enter karein.'
                     : 'Donations ko edit ya delete karne ke liye passcode enter karein.'
                 }
               </p>
@@ -6200,13 +6279,13 @@ function OtherFundRegister(props: any) {
                   required
                   value={customPasswordInput}
                   onChange={(e) => setCustomPasswordInput(e.target.value)}
-                  placeholder="••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢"
                   autoFocus
                   className="w-full bg-pine-bar border border-pine-border rounded-lg py-2.5 px-3 font-mono text-center text-white focus:outline-none focus:border-pine-btn"
                 />
               </div>
               {passwordErrorMsg && <p className="text-xs text-pine-error font-medium text-center text-red-400">{passwordErrorMsg}</p>}
-              
+
               <div className="flex gap-3 pt-2">
                 <button
                   type="button"
@@ -6235,14 +6314,14 @@ function OtherFundRegister(props: any) {
       {canEdit && deleteConfirmOpen && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in">
           <div className="max-w-md w-full bg-gradient-to-br from-pine-card to-pine-bar border-2 border-rose-500/40 p-8 rounded-2xl shadow-2xl relative">
-            <button 
+            <button
               onClick={() => {
                 setDeleteConfirmOpen(false);
                 setDeleteItemId(null);
               }}
               className="absolute top-4 right-4 text-pine-text-muted hover:text-white"
             >
-              ✕
+              âœ•
             </button>
             <div className="text-center mb-6">
               <div className="w-12 h-12 bg-rose-500/15 border border-rose-500/30 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -6252,8 +6331,8 @@ function OtherFundRegister(props: any) {
               <p className="text-xs text-pine-text-muted mt-1.5 leading-relaxed font-sans">
                 {(() => {
                   const x = others.find((item: any) => item.id === deleteItemId);
-                  return x 
-                    ? `Kya aap donation entry [${x.source} - ${x.amount} Rs] ko pakka delete karna chahte hain? Ye amal wapis nahi ho sakta.` 
+                  return x
+                    ? `Kya aap donation entry [${x.source} - ${x.amount} Rs] ko pakka delete karna chahte hain? Ye amal wapis nahi ho sakta.`
                     : 'Kya aap is record ko delete karna chahte hain? Ye amal wapis nahi ho sakta.';
                 })()}
               </p>
@@ -6267,14 +6346,14 @@ function OtherFundRegister(props: any) {
                 }}
                 className="w-1/2 py-2.5 rounded-lg border border-pine-border text-center text-xs font-button uppercase tracking-wider text-pine-text-body hover:bg-pine-hover/10 cursor-pointer"
               >
-                Cancel / کینسل
+                Cancel / Ú©ÛŒÙ†Ø³Ù„
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
                 className="w-1/2 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-center text-xs font-button uppercase tracking-wider text-white font-bold cursor-pointer"
               >
-                Delete / ڈیلیٹ کریں
+                Delete / ÚˆÛŒÙ„ÛŒÙ¹ Ú©Ø±ÛŒÚº
               </button>
             </div>
           </div>
@@ -6314,6 +6393,10 @@ function ExpensesRegister({
 }: ExpensesRegisterProps) {
   // CRITICAL: Public website visitors can ONLY SEEN / VIEW records. Editing is strictly reserved for Admin Portal.
   const canEdit = Boolean(isAdminView && isFundAdminUnlocked);
+  const { showToast } = useToast();
+  const [isSavingExpense, setIsSavingExpense] = useState(false);
+  const [isUpdatingExpense, setIsUpdatingExpense] = useState(false);
+  const [isDeletingExpense, setIsDeletingExpense] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMonthIdx, setSelectedMonthIdx] = useState<number | 'additional' | null>(null);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
@@ -6345,32 +6428,62 @@ function ExpensesRegister({
     }
   }, [monthsList]);
 
-  const handleAddNewExpense = (e: React.FormEvent) => {
+  const handleAddNewExpense = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canEdit || !newExpName || !newExpAmount) return;
-    const exp: Expense = {
-      id: 'exp_' + Date.now(),
-      fundId: fund.id,
-      name: newExpName,
-      amount: Number(newExpAmount),
-      date: newExpDate || '',
-      details: newExpDetails,
-      monthKey: newExpMonthKey
-    };
-    setExpenses(prevExpenses => {
-      const updated = [...prevExpenses, exp];
-      PortalDatabase.set('expenses', updated);
-      return updated;
-    });
-    logAudit('ADD', 'Direct Operational Spend Registered Directly', exp.id, '', JSON.stringify(exp));
 
-    // reset fields
-    setNewExpName('');
-    setNewExpAmount('');
-    setNewExpDetails('');
-    setNewExpDate('');
-    setNewExpMonthKey('');
-    setShowAddExpForm(false);
+    if (!canEdit || isSavingExpense) return;
+
+    const trimmedName = newExpName.trim();
+    const amount = Number(newExpAmount);
+
+    if (!trimmedName || !newExpAmount || !Number.isFinite(amount) || amount <= 0) {
+      showToast('Please enter a valid expense name and amount greater than zero.', 'error');
+      return;
+    }
+
+    setIsSavingExpense(true);
+
+    try {
+      const response = await fetch('/api/admin/expenses', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fundId: fund.id,
+          name: trimmedName,
+          amount,
+          date: newExpDate || '',
+          details: newExpDetails,
+          monthKey: newExpMonthKey
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || data.success !== true || !data.expense || typeof data.expense.id !== 'string') {
+        throw new Error(data.error || data.message || 'Unable to save expense. Please try again.');
+      }
+
+      setExpenses(prevExpenses => [...prevExpenses, data.expense]);
+
+      setNewExpName('');
+      setNewExpAmount('');
+      setNewExpDetails('');
+      setNewExpDate('');
+      setNewExpMonthKey('');
+      setShowAddExpForm(false);
+
+      showToast('Expense added successfully.', 'success');
+    } catch (error) {
+      console.error('Expense creation failed:', error);
+      showToast(
+        error instanceof Error ? error.message : 'Unable to save expense. Please try again.',
+        'error'
+      );
+    } finally {
+      setIsSavingExpense(false);
+    }
   };
 
   const filteredExpenses = expenses.filter(e => {
@@ -6413,18 +6526,45 @@ function ExpensesRegister({
     setDeleteConfirmOpen(true);
   };
 
-  const confirmDeleteExpense = () => {
-    if (!canEdit || !deleteItemId) return;
-    const x = expenses.find(item => item.id === deleteItemId);
-    if (!x) return;
-    setExpenses(prevExpenses => {
-      const updated = prevExpenses.filter(item => item.id !== deleteItemId);
-      PortalDatabase.set('expenses', updated);
-      return updated;
-    });
-    logAudit('DELETE', 'Expense Entry', deleteItemId, JSON.stringify(x), 'DELETED');
-    setDeleteConfirmOpen(false);
-    setDeleteItemId(null);
+  const confirmDeleteExpense = async () => {
+    if (!canEdit || !deleteItemId || isDeletingExpense) return;
+
+    const id = deleteItemId;
+    const original = expenses.find(item => item.id === id);
+
+    if (!original) return;
+
+    setIsDeletingExpense(true);
+
+    try {
+      const response = await fetch('/api/admin/expenses', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || data.success !== true || data.deleted?.id !== id) {
+        throw new Error(data.error || data.message || 'Unable to delete expense. Please try again.');
+      }
+
+      setExpenses(prevExpenses => prevExpenses.filter(item => item.id !== id));
+      setDeleteConfirmOpen(false);
+      setDeleteItemId(null);
+
+      showToast('Expense deleted successfully.', 'success');
+    } catch (error) {
+      console.error('Expense deletion failed:', error);
+      showToast(
+        error instanceof Error ? error.message : 'Unable to delete expense. Please try again.',
+        'error'
+      );
+    } finally {
+      setIsDeletingExpense(false);
+    }
   };
 
   const handleUnlockExpensesSubmit = (e: React.FormEvent) => {
@@ -6458,17 +6598,60 @@ function ExpensesRegister({
     }
   };
 
-  const handleSaveEditExpense = (edited: Expense) => {
-    if (!canEdit) return;
+  const handleSaveEditExpense = async (edited: Expense) => {
+    if (!canEdit || isUpdatingExpense) return;
+
     const original = expenses.find(item => item.id === edited.id);
     if (!original) return;
-    setExpenses(prevExpenses => {
-      const updated = prevExpenses.map(item => item.id === edited.id ? edited : item);
-      PortalDatabase.set('expenses', updated);
-      return updated;
-    });
-    logAudit('EDIT', 'Expense Entry', edited.id, JSON.stringify(original), JSON.stringify(edited));
-    setEditingExpense(null);
+
+    const trimmedName = edited.name.trim();
+    const amount = Number(edited.amount);
+
+    if (!trimmedName || !Number.isFinite(amount) || amount <= 0) {
+      showToast('Please enter a valid expense name and amount greater than zero.', 'error');
+      return;
+    }
+
+    setIsUpdatingExpense(true);
+
+    try {
+      const response = await fetch('/api/admin/expenses', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: edited.id,
+          fundId: edited.fundId,
+          name: trimmedName,
+          amount,
+          date: edited.date || '',
+          details: edited.details,
+          monthKey: edited.monthKey || ''
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || data.success !== true || !data.expense || data.expense.id !== edited.id) {
+        throw new Error(data.error || data.message || 'Unable to update expense. Please try again.');
+      }
+
+      setExpenses(prevExpenses =>
+        prevExpenses.map(item => item.id === edited.id ? data.expense : item)
+      );
+
+      setEditingExpense(null);
+      showToast('Expense updated successfully.', 'success');
+    } catch (error) {
+      console.error('Expense update failed:', error);
+      showToast(
+        error instanceof Error ? error.message : 'Unable to update expense. Please try again.',
+        'error'
+      );
+    } finally {
+      setIsUpdatingExpense(false);
+    }
   };
 
   const currentFilterLabel = () => {
@@ -6492,7 +6675,7 @@ function ExpensesRegister({
           <div className="flex items-center gap-3">
             <Eye className="w-5 h-5 text-emerald-400 shrink-0" />
             <div>
-              <p className="font-bold text-white uppercase tracking-wider">Public View-Only Mode / صرف دیکھنے کا موڈ</p>
+              <p className="font-bold text-white uppercase tracking-wider">Public View-Only Mode / ØµØ±Ù Ø¯ÛŒÚ©Ú¾Ù†Û’ Ú©Ø§ Ù…ÙˆÚˆ</p>
               <p className="text-[10px] text-zinc-400">Expenditures records sirf dekhne (SEEN) ke liye hain. Public website se kisi qism ka kharch add ya edit nahi kiya ja sakta.</p>
             </div>
           </div>
@@ -6505,7 +6688,7 @@ function ExpensesRegister({
           <div className="flex items-center gap-3">
             <Lock className="w-5 h-5 text-yellow-500 shrink-0" />
             <div>
-              <p className="font-bold text-white uppercase tracking-wider">Committee Admin Mode is Locked / ایڈمن موڈ مقفل ہے</p>
+              <p className="font-bold text-white uppercase tracking-wider">Committee Admin Mode is Locked / Ø§ÛŒÚˆÙ…Ù† Ù…ÙˆÚˆ Ù…Ù‚ÙÙ„ ÛÛ’</p>
               <p className="text-[10px] text-zinc-400">Expenses ko add, edit ya delete karne ke liye password (habib786) enter karein.</p>
             </div>
           </div>
@@ -6518,7 +6701,7 @@ function ExpensesRegister({
             }}
             className="bg-yellow-500 hover:bg-yellow-400 text-black font-bold text-[10px] uppercase px-3 py-1.5 rounded-lg transition-all shrink-0 cursor-pointer"
           >
-            Unlock Now / انلاک کریں
+            Unlock Now / Ø§Ù†Ù„Ø§Ú© Ú©Ø±ÛŒÚº
           </button>
         </div>
       )}
@@ -6534,7 +6717,7 @@ function ExpensesRegister({
               onClick={() => setShowAddExpForm(!showAddExpForm)}
               className="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 border border-pine-border font-button font-bold text-xs uppercase text-white py-2 px-4 rounded-lg shadow-sm transition-all cursor-pointer"
             >
-              {showAddExpForm ? <X className="w-4 h-4 text-rose-455" /> : <Plus className="w-4 h-4 text-emerald-400" />} 
+              {showAddExpForm ? <X className="w-4 h-4 text-rose-455" /> : <Plus className="w-4 h-4 text-emerald-400" />}
               {showAddExpForm ? "Close Form" : "Add Expense"}
             </button>
           ) : (
@@ -6542,7 +6725,7 @@ function ExpensesRegister({
               <Eye className="w-3.5 h-3.5 text-emerald-400" /> View-Only Mode
             </div>
           )}
-          <button 
+          <button
             onClick={() => printExpensesStatement(sortedExpenses, currentFilterLabel(), fund)}
             className="flex items-center gap-1.5 bg-pine-bar hover:bg-pine-hover border border-pine-border font-button font-bold text-xs uppercase text-white py-2 px-4 rounded-lg shadow-sm transition-all"
           >
@@ -6685,9 +6868,9 @@ function ExpensesRegister({
               className="w-full bg-pine-bar/60 border border-pine-border text-xs rounded-lg text-white pl-3 pr-8 py-1.5 focus:outline-none focus:border-pine-btn cursor-pointer appearance-none font-semibold text-ellipsis"
             >
               <option value="none" className="bg-zinc-900">Default Sorting</option>
-              <option value="highest-amount" className="bg-zinc-900">Highest Amount first (Sab Se Zyada) ↑</option>
-              <option value="lowest-amount" className="bg-zinc-900">Lowest Amount first (Sab Se Kam) ↓</option>
-              <option value="enter-amount" className="bg-zinc-900">Enter Amount (Search by Amount) 🔍</option>
+              <option value="highest-amount" className="bg-zinc-900">Highest Amount first (Sab Se Zyada) â†‘</option>
+              <option value="lowest-amount" className="bg-zinc-900">Lowest Amount first (Sab Se Kam) â†“</option>
+              <option value="enter-amount" className="bg-zinc-900">Enter Amount (Search by Amount) ðŸ”</option>
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-pine-text-muted">
               <Sliders className="w-3.5 h-3.5" />
@@ -6764,7 +6947,7 @@ function ExpensesRegister({
                         </button>
                       </>
                     ) : (
-                      <span className="text-zinc-600 text-xs select-none">—</span>
+                      <span className="text-zinc-600 text-xs select-none">â€”</span>
                     )}
                   </div>
                 </td>
@@ -6828,7 +7011,7 @@ function ExpensesRegister({
 
               <div>
                 <label className="block text-[10px] uppercase text-zinc-400 mb-1">Expenditure Name / Reason</label>
-                <input 
+                <input
                   type="text"
                   required
                   value={editingExpense.name}
@@ -6840,7 +7023,7 @@ function ExpensesRegister({
 
               <div>
                 <label className="block text-[10px] uppercase text-zinc-400 mb-1">Debit Amount (Rs)</label>
-                <input 
+                <input
                   type="number"
                   required
                   value={editingExpense.amount}
@@ -6851,7 +7034,7 @@ function ExpensesRegister({
 
               <div>
                 <label className="block text-[10px] uppercase text-zinc-400 mb-1">Voucher Details / Reference</label>
-                <textarea 
+                <textarea
                   value={editingExpense.details}
                   onChange={(e) => setEditingExpense({ ...editingExpense, details: e.target.value })}
                   placeholder="Voucher or verification remarks..."
@@ -6883,16 +7066,16 @@ function ExpensesRegister({
       {selectedImage && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onClick={() => setSelectedImage(null)}>
           <div className="relative max-w-[90vw] max-h-[90vh]">
-            <button 
+            <button
               onClick={(e) => { e.stopPropagation(); setSelectedImage(null); }}
               className="absolute -top-12 right-0 text-white hover:text-rose-400 p-2 z-50 transition-colors cursor-pointer"
             >
               <X className="w-8 h-8" />
             </button>
-            <img 
-              src={selectedImage} 
-              alt="Preview" 
-              className="max-w-full max-h-[85vh] rounded object-contain border border-white/20 shadow-2xl" 
+            <img
+              src={selectedImage}
+              alt="Preview"
+              className="max-w-full max-h-[85vh] rounded object-contain border border-white/20 shadow-2xl"
               referrerPolicy="no-referrer"
               onClick={(e) => e.stopPropagation()}
             />
@@ -6904,7 +7087,7 @@ function ExpensesRegister({
       {isAdminView && passwordModalOpen && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in">
           <div className="max-w-md w-full bg-gradient-to-br from-pine-card to-pine-bar border-2 border-yellow-500/40 p-8 rounded-2xl shadow-2xl relative">
-            <button 
+            <button
               onClick={() => {
                 setPasswordModalOpen(false);
                 setPasswordErrorMsg('');
@@ -6912,7 +7095,7 @@ function ExpensesRegister({
               }}
               className="absolute top-4 right-4 text-pine-text-muted hover:text-white"
             >
-              ✕
+              âœ•
             </button>
             <div className="text-center mb-6">
               <div className="w-12 h-12 bg-yellow-500/15 border border-yellow-500/30 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -6920,10 +7103,10 @@ function ExpensesRegister({
               </div>
               <h3 className="text-lg font-heading font-extrabold text-white uppercase tracking-wider">Committee Admin Verify</h3>
               <p className="text-xs text-pine-text-muted mt-1.5 leading-relaxed">
-                {passwordModalPurpose === 'unlock' 
-                  ? 'Expenses ko add, edit ya delete karne ke liye passcode enter karein.' 
-                  : passwordModalPurpose === 'add' 
-                    ? 'Naya expense add karne ke liye passcode enter karein.' 
+                {passwordModalPurpose === 'unlock'
+                  ? 'Expenses ko add, edit ya delete karne ke liye passcode enter karein.'
+                  : passwordModalPurpose === 'add'
+                    ? 'Naya expense add karne ke liye passcode enter karein.'
                     : 'Expenses ko edit ya delete karne ke liye passcode enter karein.'
                 }
               </p>
@@ -6936,13 +7119,13 @@ function ExpensesRegister({
                   required
                   value={customPasswordInput}
                   onChange={(e) => setCustomPasswordInput(e.target.value)}
-                  placeholder="••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢"
                   autoFocus
                   className="w-full bg-pine-bar border border-pine-border rounded-lg py-2.5 px-3 font-mono text-center text-white focus:outline-none focus:border-pine-btn"
                 />
               </div>
               {passwordErrorMsg && <p className="text-xs text-pine-error font-medium text-center text-red-400">{passwordErrorMsg}</p>}
-              
+
               <div className="flex gap-3 pt-2">
                 <button
                   type="button"
@@ -6971,14 +7154,14 @@ function ExpensesRegister({
       {canEdit && deleteConfirmOpen && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in">
           <div className="max-w-md w-full bg-gradient-to-br from-pine-card to-pine-bar border-2 border-rose-500/40 p-8 rounded-2xl shadow-2xl relative">
-            <button 
+            <button
               onClick={() => {
                 setDeleteConfirmOpen(false);
                 setDeleteItemId(null);
               }}
               className="absolute top-4 right-4 text-pine-text-muted hover:text-white"
             >
-              ✕
+              âœ•
             </button>
             <div className="text-center mb-6">
               <div className="w-12 h-12 bg-rose-500/15 border border-rose-500/30 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -6988,8 +7171,8 @@ function ExpensesRegister({
               <p className="text-xs text-pine-text-muted mt-1.5 leading-relaxed font-sans">
                 {(() => {
                   const x = expenses.find((item: any) => item.id === deleteItemId);
-                  return x 
-                    ? `Kya aap expense record [${x.name} - ${x.amount} Rs] ko pakka delete karna chahte hain? Ye amal wapis nahi ho sakta.` 
+                  return x
+                    ? `Kya aap expense record [${x.name} - ${x.amount} Rs] ko pakka delete karna chahte hain? Ye amal wapis nahi ho sakta.`
                     : 'Kya aap is expense ko delete karna chahte hain? Ye amal wapis nahi ho sakta.';
                 })()}
               </p>
@@ -7003,14 +7186,14 @@ function ExpensesRegister({
                 }}
                 className="w-1/2 py-2.5 rounded-lg border border-pine-border text-center text-xs font-button uppercase tracking-wider text-pine-text-body hover:bg-pine-hover/10 cursor-pointer"
               >
-                Cancel / کینسل
+                Cancel / Ú©ÛŒÙ†Ø³Ù„
               </button>
               <button
                 type="button"
                 onClick={confirmDeleteExpense}
                 className="w-1/2 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-center text-xs font-button uppercase tracking-wider text-white font-bold cursor-pointer"
               >
-                Delete / ڈیلیٹ کریں
+                Delete / ÚˆÛŒÙ„ÛŒÙ¹ Ú©Ø±ÛŒÚº
               </button>
             </div>
           </div>
@@ -7063,17 +7246,17 @@ function CommitmentsRegister({
     const contentHtml = `
       <div style="border-bottom: 3px double #000000; padding-bottom: 14px; margin-bottom: 24px; text-align: left;">
         <h2 style="margin: 0; font-size: 20px; font-weight: 850; text-transform: uppercase; color: #000000;">${orgInfo.subOrgName}</h2>
-        <p style="margin: 4px 0 0; font-size: 11px; font-weight: bold; color: #374151;">${orgInfo.tagline} • Official Notice</p>
+        <p style="margin: 4px 0 0; font-size: 11px; font-weight: bold; color: #374151;">${orgInfo.tagline} â€¢ Official Notice</p>
       </div>
 
       <div style="font-size: 13px; line-height: 1.8; color: #000000; margin-bottom: 30px;">
         <p>Assalam-o-Alaikum, <strong style="font-size: 15px; text-decoration: underline;">${c.name}</strong> saheb,</p>
         <p>Aap ki <strong>${fund.name}</strong> ki mad mein commitment ki tafseel darj zail hai:</p>
-        
+
         <div style="border: 1.5px dashed #000000; padding: 14px 18px; border-radius: 6px; background-color: #f3f4f6; margin: 16px 0;">
-          <strong style="text-transform: uppercase; font-size: 11px; display: block; margin-bottom: 4px;">Commitment Details / تفاصیل:</strong>
+          <strong style="text-transform: uppercase; font-size: 11px; display: block; margin-bottom: 4px;">Commitment Details / ØªÙØ§ØµÛŒÙ„:</strong>
           <span style="font-size: 13px;">${c.notes || 'No specific details provided.'}</span>
-          ${c.phone ? `<div style="font-size: 11px; margin-top: 6px; color: #374151;">📞 Contact: <strong>${c.phone}</strong></div>` : ''}
+          ${c.phone ? `<div style="font-size: 11px; margin-top: 6px; color: #374151;">ðŸ“ž Contact: <strong>${c.phone}</strong></div>` : ''}
         </div>
 
         <p style="font-size: 14px;">
@@ -7082,13 +7265,13 @@ function CommitmentsRegister({
 
         <p>${orgInfo.noticePurposeText}</p>
         <p>Allah Ta'ala aap ke maal o daulat mein barkat ata farmaye. Aameen.</p>
-        
+
         <p style="margin-top: 24px; font-weight: bold;">JazakAllah Khair.</p>
       </div>
 
       <div style="border-top: 1px dashed #000000; padding-top: 16px; margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10px; color: #000000;" class="no-break">
         <div>
-          <p style="margin: 0; font-weight: bold;">System Generated Notice • Digital Verification</p>
+          <p style="margin: 0; font-weight: bold;">System Generated Notice â€¢ Digital Verification</p>
           <p style="margin: 2px 0 0; color: #4b5563; font-family: monospace;">Date Generated: ${formatDateStr(new Date())}</p>
         </div>
         <div style="text-align: center; border-top: 1px solid #000000; width: 140px; padding-top: 4px;">
@@ -7113,14 +7296,14 @@ function CommitmentsRegister({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-pine-border pb-4">
         <div>
           <h3 className="text-xl font-heading font-extrabold text-white tracking-wide flex items-center gap-2">
-            <HeartHandshake className="w-6 h-6 text-pine-btn-hover" /> 
+            <HeartHandshake className="w-6 h-6 text-pine-btn-hover" />
             Commitments & Remaining Balances
           </h3>
           <p className="text-xs text-pine-text-muted mt-1">Pending contributions tracking for {fund.name}.</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button 
+          <button
             onClick={() => printCommitmentsReport(filteredCommitments, fund.name, currentFilterLabel(), fund)}
             className="flex items-center gap-1.5 bg-pine-bar hover:bg-pine-hover border border-pine-border font-button font-bold text-xs uppercase text-white py-2 px-4 rounded-lg shadow-sm transition-all"
           >
@@ -7166,7 +7349,7 @@ function CommitmentsRegister({
                   <tr key={c.id} className="hover:bg-white/5 transition-colors group text-[9px] xs:text-[10px] sm:text-xs">
                     <td className="py-1 px-1.5 sm:py-2 sm:px-4 font-mono text-zinc-500">{i + 1}</td>
                     <td className="py-1 px-1.5 sm:py-2 sm:px-4">
-                      <div 
+                      <div
                         className="font-bold text-white mb-0.5 cursor-pointer hover:text-pine-btn-hover transition-colors underline decoration-dotted text-[9.5px] xs:text-[10.5px] sm:text-xs"
                         onClick={() => handlePrintNotice(c)}
                         title="Click to print notice"

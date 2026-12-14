@@ -34,7 +34,7 @@ import {
   Bell, Clock, MapPin, FolderKey, FileCheck, Check, Trash2, Edit2, Plus, X,
   Save, RotateCcw, AlertCircle, FileText, Moon, UserMinus, PlusCircle, AlignLeft, Send,
   User, Users, Palette, Sliders, Search, Mic, Bot, HeartHandshake, Award, RefreshCw,
-  Cloud, CloudUpload, CloudDownload, ShieldCheck, Image
+  Image
 } from 'lucide-react';
 
 interface AdminPortalProps {
@@ -78,8 +78,6 @@ interface AdminPortalProps {
   setAdministrators: React.Dispatch<React.SetStateAction<Administrator[]>>;
   religiousStaff: ReligiousStaff[];
   setReligiousStaff: React.Dispatch<React.SetStateAction<ReligiousStaff[]>>;
-  cloudSyncState?: 'synced' | 'syncing' | 'error' | 'idle';
-  forceCloudSync?: () => Promise<{ success: boolean; message: string }>;
 }
 
 type AdminTab = 
@@ -137,12 +135,13 @@ export default function AdminPortal({
   setAdministrators,
   religiousStaff,
   setReligiousStaff,
-  cloudSyncState = 'idle',
-  forceCloudSync,
 }: AdminPortalProps) {
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<AdminTab>('announcements');
-  const [isSyncingCloud, setIsSyncingCloud] = useState(false);
+  const [isAddingMember, setIsAddingMember] = useState(false);
+  const [isSavingMember, setIsSavingMember] = useState(false);
+  const [isAddingExpense, setIsAddingExpense] = useState(false);
+  const [isSavingExpense, setIsSavingExpense] = useState(false);
   const [financeSubTab, setFinanceSubTab] = useState<'contributors' | 'inflows' | 'others' | 'expenses'>('contributors');
 
   // AI Assistant Custom Knowledge State
@@ -376,19 +375,53 @@ export default function AdminPortal({
     );
   });
 
+  // Persist public website settings in MongoDB through the authenticated admin API.
+  const savePublicSetting = async (
+    key: "prayer_timings" | "announcements" | "history_sections" | "activities" | "map_settings",
+    value: unknown,
+  ): Promise<void> => {
+    const response = await fetch("/api/admin/settings", {
+      method: "PUT",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ key, value }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || data.success !== true) {
+      throw new Error(
+        typeof data.error === "string"
+          ? data.error
+          : "Unable to save website settings.",
+      );
+    }
+  };
   // ---------------- PUBLIC CRUD ACTIONS ----------------
   
   // Namaz timings updates
-  const handleSavePrayer = (p: PrayerTiming) => {
+  const handleSavePrayer = async (p: PrayerTiming) => {
     const updated = prayerTimings.map(item => item.id === p.id ? p : item);
-    logAudit('EDIT', 'Prayer Timings', p.id, JSON.stringify(prayerTimings.find(x => x.id === p.id)), JSON.stringify(p));
-    setPrayerTimings(updated);
-    PortalDatabase.set('prayer_timings', updated);
-    setEditingPrayer(null);
+
+    try {
+      await savePublicSetting("prayer_timings", updated);
+      setPrayerTimings(updated);
+      setEditingPrayer(null);
+      showToast("Prayer timings saved successfully.", "success");
+    } catch (error) {
+      console.error("Save prayer timings failed:", error);
+      showToast(
+        error instanceof Error ? error.message : "Unable to save prayer timings.",
+        "error",
+      );
+    }
   };
 
-  // Announcements CRUD
-  const handleAddAnnouncement = (e: React.FormEvent) => {
+  // Announcements CRUD - MongoDB-backed
+  const handleAddAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAnn.title || !newAnn.content) return;
 
@@ -404,29 +437,46 @@ export default function AdminPortal({
     };
 
     const updated = [...announcements, ann];
-    logAudit('ADD', 'Announcements', ann.id, '', JSON.stringify(ann));
-    setAnnouncements(updated);
-    PortalDatabase.set('announcements', updated);
-    setNewAnn({ title: '', content: '', expiryDate: '', imageUrl: '', showImage: false });
+
+    try {
+      await savePublicSetting("announcements", updated);
+      setAnnouncements(updated);
+      setNewAnn({ title: '', content: '', expiryDate: '', imageUrl: '', showImage: false });
+      showToast("Announcement added successfully.", "success");
+    } catch (error) {
+      console.error("Add announcement failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to add announcement.", "error");
+    }
   };
 
-  const handleToggleAnn = (id: string, state: boolean) => {
+  const handleToggleAnn = async (id: string, state: boolean) => {
     const updated = announcements.map(a => a.id === id ? { ...a, active: state } : a);
-    logAudit('EDIT', 'Announcements State', id, `active:${!state}`, `active:${state}`);
-    setAnnouncements(updated);
-    PortalDatabase.set('announcements', updated);
+
+    try {
+      await savePublicSetting("announcements", updated);
+      setAnnouncements(updated);
+      showToast("Announcement status updated.", "success");
+    } catch (error) {
+      console.error("Update announcement status failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to update announcement.", "error");
+    }
   };
 
-  const handleDeleteAnn = (id: string) => {
-    const original = announcements.find(a => a.id === id);
+  const handleDeleteAnn = async (id: string) => {
     const updated = announcements.filter(a => a.id !== id);
-    logAudit('DELETE', 'Announcements', id, JSON.stringify(original), '');
-    setAnnouncements(updated);
-    PortalDatabase.set('announcements', updated);
+
+    try {
+      await savePublicSetting("announcements", updated);
+      setAnnouncements(updated);
+      showToast("Announcement deleted successfully.", "success");
+    } catch (error) {
+      console.error("Delete announcement failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to delete announcement.", "error");
+    }
   };
 
-  // History CRUD
-  const handleAddHist = (e: React.FormEvent) => {
+  // History CRUD - MongoDB-backed
+  const handleAddHist = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newHist.title || !newHist.content) return;
 
@@ -438,22 +488,33 @@ export default function AdminPortal({
     };
 
     const updated = [...historySections, h];
-    logAudit('ADD', 'History Timeline', h.id, '', JSON.stringify(h));
-    setHistorySections(updated);
-    PortalDatabase.set('history_sections', updated);
-    setNewHist({ title: '', content: '' });
+
+    try {
+      await savePublicSetting("history_sections", updated);
+      setHistorySections(updated);
+      setNewHist({ title: '', content: '' });
+      showToast("History entry added successfully.", "success");
+    } catch (error) {
+      console.error("Add history entry failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to add history entry.", "error");
+    }
   };
 
-  const handleDeleteHist = (id: string) => {
-    const original = historySections.find(x => x.id === id);
+  const handleDeleteHist = async (id: string) => {
     const updated = historySections.filter(x => x.id !== id);
-    logAudit('DELETE', 'History Timeline', id, JSON.stringify(original), '');
-    setHistorySections(updated);
-    PortalDatabase.set('history_sections', updated);
+
+    try {
+      await savePublicSetting("history_sections", updated);
+      setHistorySections(updated);
+      showToast("History entry deleted successfully.", "success");
+    } catch (error) {
+      console.error("Delete history entry failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to delete history entry.", "error");
+    }
   };
 
-  // Activities CRUD
-  const handleAddAct = (e: React.FormEvent) => {
+  // Activities CRUD - MongoDB-backed
+  const handleAddAct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAct.title || !newAct.timing) return;
 
@@ -466,31 +527,49 @@ export default function AdminPortal({
     };
 
     const updated = [...activities, a];
-    logAudit('ADD', 'Activities Program', a.id, '', JSON.stringify(a));
-    setActivities(updated);
-    PortalDatabase.set('activities', updated);
-    setNewAct({ title: '', timing: '', description: '' });
+
+    try {
+      await savePublicSetting("activities", updated);
+      setActivities(updated);
+      setNewAct({ title: '', timing: '', description: '' });
+      showToast("Activity added successfully.", "success");
+    } catch (error) {
+      console.error("Add activity failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to add activity.", "error");
+    }
   };
 
-  const handleDeleteAct = (id: string) => {
-    const original = activities.find(x => x.id === id);
+  const handleDeleteAct = async (id: string) => {
     const updated = activities.filter(x => x.id !== id);
-    logAudit('DELETE', 'Activities Program', id, JSON.stringify(original), '');
-    setActivities(updated);
-    PortalDatabase.set('activities', updated);
+
+    try {
+      await savePublicSetting("activities", updated);
+      setActivities(updated);
+      showToast("Activity deleted successfully.", "success");
+    } catch (error) {
+      console.error("Delete activity failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to delete activity.", "error");
+    }
   };
 
-  // Map settings updates
-  const handleSaveMap = (e: React.FormEvent) => {
+  // Map settings updates - MongoDB-backed
+  const handleSaveMap = async (e: React.FormEvent) => {
     e.preventDefault();
     const updated: MapSettings = {
       id: mapSettings.id,
       iframeUrl: editedMap.iframeUrl,
-      address: editedMap.address
+      address: editedMap.address,
+      details: mapSettings.details || ''
     };
-    logAudit('EDIT', 'Google Map Coordinate', mapSettings.id, JSON.stringify(mapSettings), JSON.stringify(updated));
-    setMapSettings(updated);
-    PortalDatabase.set('map_settings', updated);
+
+    try {
+      await savePublicSetting("map_settings", updated);
+      setMapSettings(updated);
+      showToast("Map settings saved successfully.", "success");
+    } catch (error) {
+      console.error("Save map settings failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to save map settings.", "error");
+    }
   };
 
   // ---------------- PORTALS/FINANCIAL PORTAL CRUD ----------------
@@ -586,71 +665,135 @@ export default function AdminPortal({
     PortalDatabase.set('passwords', updated);
   };
 
-  // Financial Registration CRUD (Adds members to the system)
-  const handleAddMember = (e: React.FormEvent) => {
+  // Financial Registration CRUD (MongoDB-backed member creation)
+  const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMemberForm.name || !newMemberForm.phone) return;
 
-    const m: FundMember = {
-      id: `m-${Date.now()}`,
-      fundId: newMemberForm.fundId,
-      name: newMemberForm.name,
-      phone: newMemberForm.phone,
-      requiredAmount: Number(newMemberForm.requiredAmount),
-      remainingPrevious: Number(newMemberForm.remainingPrevious),
-      paidPrevious: Number(newMemberForm.paidPrevious)
-    };
+    if (isAddingMember) return;
 
-    let updated = [...members];
-    const targetSNo = Number(newMemberForm.targetSNo);
+    const name = newMemberForm.name.trim();
+    const phone = newMemberForm.phone.trim();
+    const fundId = newMemberForm.fundId;
 
-    if (targetSNo && targetSNo > 0) {
-      // Find current members of this fund
-      const currentFundM = members.filter(item => item.fundId === newMemberForm.fundId);
-      if (targetSNo <= currentFundM.length) {
-        // Find the member currently at that position (0-indexed)
-        const targetMember = currentFundM[targetSNo - 1];
-        const globalIndex = members.findIndex(item => item.id === targetMember.id);
-        if (globalIndex !== -1) {
-          updated.splice(globalIndex, 0, m);
-        } else {
-          updated.push(m);
-        }
-      } else {
-        // Append after the last member of this fund
-        const lastIndex = members.map((item, i) => item.fundId === newMemberForm.fundId ? i : -1).reduce((max, cur) => cur > -1 ? cur : max, -1);
-        if (lastIndex !== -1) {
-          updated.splice(lastIndex + 1, 0, m);
-        } else {
-          updated.push(m);
-        }
-      }
-    } else {
-      // Append after the last member of this specific fund
-      const lastIndex = members.map((item, i) => item.fundId === newMemberForm.fundId ? i : -1).reduce((max, cur) => cur > -1 ? cur : max, -1);
-      if (lastIndex !== -1) {
-        updated.splice(lastIndex + 1, 0, m);
-      } else {
-        updated.push(m);
-      }
+    if (!name || !phone) {
+      showToast("Please enter the contributor name and phone number.", "error");
+      return;
     }
 
-    logAudit('ADD', `Fund Member Registered`, m.id, '', JSON.stringify(m));
-    setMembers(updated);
-    PortalDatabase.set('members', updated);
-    showToast("Member added successfully", "success");
-    
-    setNewMemberForm({
-      fundId: newMemberForm.fundId,
-      name: '',
-      phone: '',
-      requiredAmount: 12000,
-      remainingPrevious: 0,
-      paidPrevious: 0,
-      targetSNo: ''
-    });
-  };
+    const payload = {
+      fundId,
+      name,
+      phone,
+      requiredAmount: Number(newMemberForm.requiredAmount),
+      remainingPrevious: Number(newMemberForm.remainingPrevious),
+      paidPrevious: Number(newMemberForm.paidPrevious),
+      ...(newMemberForm.targetSNo !== ''
+        ? { targetSNo: Number(newMemberForm.targetSNo) }
+        : {}),
+    };
 
+    const amounts = [
+      payload.requiredAmount,
+      payload.remainingPrevious,
+      payload.paidPrevious,
+    ];
+
+    if (
+      amounts.some(amount => !Number.isFinite(amount) || amount < 0) ||
+      (payload.targetSNo !== undefined &&
+        (!Number.isSafeInteger(payload.targetSNo) || payload.targetSNo < 1))
+    ) {
+      showToast("Please enter valid amounts and serial number.", "error");
+      return;
+    }
+
+    setIsAddingMember(true);
+
+    try {
+      const response = await fetch('/api/admin/members', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (
+        !response.ok ||
+        data.success !== true ||
+        !data.member ||
+        typeof data.member.id !== 'string'
+      ) {
+        showToast(
+          typeof data.error === 'string'
+            ? data.error
+            : "Member could not be saved. Please try again.",
+          "error"
+        );
+        return;
+      }
+
+      const createdMember = data.member as FundMember & { sortOrder?: number };
+      const createdOrder = Number(createdMember.sortOrder);
+
+      setMembers(prevMembers => {
+        const targetIndex = prevMembers.findIndex(existing => {
+          if (existing.fundId !== createdMember.fundId) return false;
+
+          const existingOrder = Number(
+            (existing as FundMember & { sortOrder?: number }).sortOrder
+          );
+
+          return Number.isFinite(createdOrder) &&
+            Number.isFinite(existingOrder) &&
+            existingOrder >= createdOrder;
+        });
+
+        if (targetIndex !== -1) {
+          return [
+            ...prevMembers.slice(0, targetIndex),
+            createdMember,
+            ...prevMembers.slice(targetIndex),
+          ];
+        }
+
+        const lastFundIndex = prevMembers.reduce(
+          (lastIndex, existing, index) =>
+            existing.fundId === createdMember.fundId ? index : lastIndex,
+          -1
+        );
+
+        if (lastFundIndex === -1) {
+          return [...prevMembers, createdMember];
+        }
+
+        return [
+          ...prevMembers.slice(0, lastFundIndex + 1),
+          createdMember,
+          ...prevMembers.slice(lastFundIndex + 1),
+        ];
+      });
+
+      showToast("Member added successfully.", "success");
+
+      setNewMemberForm({
+        fundId,
+        name: '',
+        phone: '',
+        requiredAmount: 12000,
+        remainingPrevious: 0,
+        paidPrevious: 0,
+        targetSNo: '',
+      });
+    } catch (error) {
+      console.error("Member creation request failed:", error);
+      showToast("Network error. Member was not confirmed as saved.", "error");
+    } finally {
+      setIsAddingMember(false);
+    }
+  };
   // Quick transaction register (Adds monthly payments)
   const handleAddTransaction = (e: React.FormEvent) => {
     e.preventDefault();
@@ -680,28 +823,46 @@ export default function AdminPortal({
   };
 
   // ----- SHARED SAVE & DELETE HANDLERS -----
-  const handleSaveAnnouncement = (ann: Announcement) => {
+  const handleSaveAnnouncement = async (ann: Announcement) => {
     const updated = announcements.map(a => a.id === ann.id ? ann : a);
-    logAudit('EDIT', 'Announcements Re-write', ann.id, JSON.stringify(announcements.find(x => x.id === ann.id)), JSON.stringify(ann));
-    setAnnouncements(updated);
-    PortalDatabase.set('announcements', updated);
-    setEditingAnn(null);
+
+    try {
+      await savePublicSetting("announcements", updated);
+      setAnnouncements(updated);
+      setEditingAnn(null);
+      showToast("Announcement updated successfully.", "success");
+    } catch (error) {
+      console.error("Edit announcement failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to update announcement.", "error");
+    }
   };
 
-  const handleSaveHistory = (hist: HistorySection) => {
+  const handleSaveHistory = async (hist: HistorySection) => {
     const updated = historySections.map(h => h.id === hist.id ? hist : h);
-    logAudit('EDIT', 'History Timeline Cards Change', hist.id, JSON.stringify(historySections.find(x => x.id === hist.id)), JSON.stringify(hist));
-    setHistorySections(updated);
-    PortalDatabase.set('history_sections', updated);
-    setEditingHist(null);
+
+    try {
+      await savePublicSetting("history_sections", updated);
+      setHistorySections(updated);
+      setEditingHist(null);
+      showToast("History entry updated successfully.", "success");
+    } catch (error) {
+      console.error("Edit history entry failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to update history entry.", "error");
+    }
   };
 
-  const handleSaveActivity = (act: Activity) => {
+  const handleSaveActivity = async (act: Activity) => {
     const updated = activities.map(a => a.id === act.id ? act : a);
-    logAudit('EDIT', 'Islamic Activities Revised', act.id, JSON.stringify(activities.find(x => x.id === act.id)), JSON.stringify(act));
-    setActivities(updated);
-    PortalDatabase.set('activities', updated);
-    setEditingAct(null);
+
+    try {
+      await savePublicSetting("activities", updated);
+      setActivities(updated);
+      setEditingAct(null);
+      showToast("Activity updated successfully.", "success");
+    } catch (error) {
+      console.error("Edit activity failed:", error);
+      showToast(error instanceof Error ? error.message : "Unable to update activity.", "error");
+    }
   };
 
   const handleSaveAdmin = (adm: Administrator) => {
@@ -797,12 +958,79 @@ export default function AdminPortal({
     });
   };
 
-  const handleSaveMember = (mem: FundMember) => {
-    const updated = members.map(m => m.id === mem.id ? mem : m);
-    logAudit('EDIT', 'Contributor Settings Restructured', mem.id, JSON.stringify(members.find(x => x.id === mem.id)), JSON.stringify(mem));
-    setMembers(updated);
-    PortalDatabase.set('members', updated);
-    setEditingMember(null);
+  const handleSaveMember = async (mem: FundMember) => {
+    if (isSavingMember) return;
+
+    const name = String(mem.name ?? '').trim();
+    const phone = String(mem.phone ?? '').trim();
+    const rawRequiredAmount = String(mem.requiredAmount ?? '').trim();
+    const rawRemainingPrevious = String(mem.remainingPrevious ?? '').trim();
+    const rawPaidPrevious = String(mem.paidPrevious ?? '').trim();
+
+    const requiredAmount = rawRequiredAmount === '' ? NaN : Number(rawRequiredAmount);
+    const remainingPrevious = rawRemainingPrevious === '' ? 0 : Number(rawRemainingPrevious);
+    const paidPrevious = rawPaidPrevious === '' ? 0 : Number(rawPaidPrevious);
+
+    if (!name || !phone) {
+      showToast("Name and phone are required.", "error");
+      return;
+    }
+
+    if (
+      !Number.isFinite(requiredAmount) || requiredAmount < 0 ||
+      !Number.isFinite(remainingPrevious) || remainingPrevious < 0 ||
+      !Number.isFinite(paidPrevious) || paidPrevious < 0
+    ) {
+      showToast("Please enter valid non-negative member amounts.", "error");
+      return;
+    }
+
+    setIsSavingMember(true);
+
+    try {
+      const payload = {
+        id: mem.id,
+        fundId: mem.fundId,
+        name,
+        phone,
+        requiredAmount,
+        remainingPrevious,
+        paidPrevious
+      };
+
+      const response = await fetch('/api/admin/members', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || data.success !== true || !data.member || data.member.id !== mem.id) {
+        throw new Error(data.error || data.message || "Member update failed.");
+      }
+
+      const savedMember = data.member as FundMember & { sortOrder?: number };
+
+      setMembers(current =>
+        current.map(member => member.id === savedMember.id ? savedMember : member)
+      );
+
+      setEditingMember(null);
+      showToast("Member updated successfully.", "success");
+    } catch (error) {
+      console.error("Save member error:", error);
+      showToast(
+        error instanceof Error ? error.message : "Unable to update member. Please try again.",
+        "error"
+      );
+    } finally {
+      setIsSavingMember(false);
+    }
   };
 
   const handleDeleteMember = (memberId: string) => {
@@ -883,53 +1111,176 @@ export default function AdminPortal({
     PortalDatabase.set('other_fund_entries', updated);
   };
 
-  const handleAddExpense = (e: React.FormEvent) => {
+  const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newExpenseForm.name || !newExpenseForm.amount) return;
 
-    // Resolve a default monthKey if not set
-    const matchedFund = funds.find(f => f.id === newExpenseForm.fundId);
+    if (isAddingExpense) return;
+
+    const name = String(newExpenseForm.name ?? '').trim();
+    const amount = Number(newExpenseForm.amount);
+    const fundId = String(newExpenseForm.fundId ?? '');
+
+    if (!name || !fundId) {
+      showToast("Please enter an expense name and select a fund.", "error");
+      return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      showToast("Please enter a valid expense amount greater than zero.", "error");
+      return;
+    }
+
+    // Resolve a default monthKey if not set.
+    const matchedFund = funds.find(f => f.id === fundId);
     let finalMonthKey = newExpenseForm.monthKey;
+
     if (!finalMonthKey) {
       if (matchedFund?.type === 'masjid') finalMonthKey = 'January';
       else if (matchedFund?.type === 'bazm') finalMonthKey = ISLAMIC_MONTHS[0];
       else {
-        const pObj = projects.find(p => p.id === newExpenseForm.fundId || p.fundModuleId === newExpenseForm.fundId);
+        const pObj = projects.find(
+          p => p.id === fundId || p.fundModuleId === fundId
+        );
         finalMonthKey = pObj?.dynamicMonths?.[0] || 'Phase 1 Setup';
       }
     }
 
-    const exp: Expense = {
-      id: `me-${Date.now()}`,
-      fundId: newExpenseForm.fundId,
-      name: newExpenseForm.name,
-      amount: Number(newExpenseForm.amount),
-      date: newExpenseForm.date || '',
-      details: newExpenseForm.details,
-      monthKey: finalMonthKey
-    };
+    setIsAddingExpense(true);
 
-    const updated = [...expenses, exp];
-    logAudit('ADD', `Expense Cash Outflow Logged`, exp.id, '', JSON.stringify(exp));
-    setExpenses(updated);
-    PortalDatabase.set('expenses', updated);
+    try {
+      const payload = {
+        fundId,
+        name,
+        amount,
+        date: newExpenseForm.date || '',
+        details: newExpenseForm.details || '',
+        monthKey: finalMonthKey
+      };
 
-    setNewExpenseForm({
-      fundId: newExpenseForm.fundId,
-      name: '',
-      amount: 5000,
-      date: '',
-      details: '',
-      monthKey: finalMonthKey
-    });
+      const response = await fetch('/api/admin/expenses', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (
+        !response.ok ||
+        data.success !== true ||
+        !data.expense ||
+        typeof data.expense.id !== 'string'
+      ) {
+        throw new Error(
+          data.error || data.message || "Expense creation failed."
+        );
+      }
+
+      const savedExpense = data.expense as Expense;
+
+      setExpenses(current => [...current, savedExpense]);
+
+      setNewExpenseForm({
+        fundId,
+        name: '',
+        amount: 5000,
+        date: '',
+        details: '',
+        monthKey: finalMonthKey
+      });
+
+      showToast("Expense saved successfully.", "success");
+    } catch (error) {
+      console.error("Add expense request failed:", error);
+      showToast(
+        error instanceof Error
+          ? error.message
+          : "Unable to save expense. Please try again.",
+        "error"
+      );
+    } finally {
+      setIsAddingExpense(false);
+    }
   };
 
-  const handleSaveExpense = (e: Expense) => {
-    const updated = expenses.map(item => item.id === e.id ? e : item);
-    logAudit('EDIT', 'Capital Outflow Expense Corrected', e.id, JSON.stringify(expenses.find(x => x.id === e.id)), JSON.stringify(e));
-    setExpenses(updated);
-    PortalDatabase.set('expenses', updated);
-    setEditingExpense(null);
+  const handleSaveExpense = async (expense: Expense) => {
+    if (isSavingExpense) return;
+
+    const name = String(expense.name ?? '').trim();
+    const fundId = String(expense.fundId ?? '');
+    const amount = Number(expense.amount);
+
+    if (!expense.id || !name || !fundId) {
+      showToast("Please provide a valid expense name and fund.", "error");
+      return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      showToast("Please enter a valid expense amount greater than zero.", "error");
+      return;
+    }
+
+    setIsSavingExpense(true);
+
+    try {
+      const payload = {
+        id: expense.id,
+        fundId,
+        name,
+        amount,
+        date: expense.date || '',
+        details: expense.details || '',
+        monthKey: expense.monthKey || ''
+      };
+
+      const response = await fetch('/api/admin/expenses', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (
+        !response.ok ||
+        data.success !== true ||
+        !data.expense ||
+        data.expense.id !== expense.id
+      ) {
+        throw new Error(
+          data.error || data.message || "Expense update failed."
+        );
+      }
+
+      const savedExpense = data.expense as Expense;
+
+      setExpenses(current =>
+        current.map(item =>
+          item.id === savedExpense.id ? savedExpense : item
+        )
+      );
+
+      setEditingExpense(null);
+      showToast("Expense updated successfully.", "success");
+    } catch (error) {
+      console.error("Update expense request failed:", error);
+      showToast(
+        error instanceof Error
+          ? error.message
+          : "Unable to update expense. Please try again.",
+        "error"
+      );
+    } finally {
+      setIsSavingExpense(false);
+    }
   };
 
   const handleDeleteExpense = (id: string) => {
@@ -1113,12 +1464,90 @@ export default function AdminPortal({
     logAudit('BACKUP_CREATE', 'Backup Center', 'json_file', '', 'Manual Download');
   };
 
-  const handleRestoreBackup = (e: React.FormEvent) => {
+  const handleRestoreBackup = async (e: React.FormEvent) => {
     e.preventDefault();
+
     try {
       const parsed = JSON.parse(backupRestoreInput);
+
       if (parsed.passwords && parsed.prayer_timings) {
-        // Hydrate all local arrays
+        // Require the complete public settings backup before restoring anything.
+        const publicSettingKeys = [
+          'prayer_timings',
+          'announcements',
+          'history_sections',
+          'activities',
+          'map_settings',
+        ] as const;
+
+        if (!publicSettingKeys.every((key) =>
+          Object.prototype.hasOwnProperty.call(parsed, key)
+        )) {
+          throw new Error('Backup is missing one or more public website settings.');
+        }
+
+        // Restore MongoDB-backed expenses first, if included in the backup.
+        if (Object.prototype.hasOwnProperty.call(parsed, 'expenses')) {
+          if (!Array.isArray(parsed.expenses)) {
+            setRestoreStatus('âŒ Backup expenses data must be an array.');
+            return;
+          }
+
+          const response = await fetch('/api/admin/expenses', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              action: 'restore',
+              expenses: parsed.expenses,
+            }),
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok || data.success !== true) {
+            throw new Error(
+              typeof data.error === 'string'
+                ? data.error
+                : 'MongoDB expenses restore failed.',
+            );
+          }
+        }
+
+        // Restore all public website settings in MongoDB.
+        const settingsResponse = await fetch('/api/admin/settings', {
+          method: 'PUT',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            action: 'restore',
+            settings: {
+              prayer_timings: parsed.prayer_timings,
+              announcements: parsed.announcements,
+              history_sections: parsed.history_sections,
+              activities: parsed.activities,
+              map_settings: parsed.map_settings,
+            },
+          }),
+        });
+
+        const settingsData = await settingsResponse.json().catch(() => ({}));
+
+        if (!settingsResponse.ok || settingsData.success !== true) {
+          throw new Error(
+            typeof settingsData.error === 'string'
+              ? settingsData.error
+              : 'MongoDB website settings restore failed.',
+          );
+        }
+
+        // Hydrate all remaining local arrays after API success.
         setPasswords(parsed.passwords);
         setPrayerTimings(parsed.prayer_timings);
         setHistorySections(parsed.history_sections);
@@ -1129,35 +1558,33 @@ export default function AdminPortal({
         setMembers(parsed.members);
         setTransactions(parsed.transactions);
         if (parsed.others) setOthers(parsed.others);
-        if (parsed.expenses) setExpenses(parsed.expenses);
         setProjects(parsed.projects);
         setAuditLogs(parsed.auditLogs);
 
-        // Store back physically
+        // Store remaining datasets locally.
         PortalDatabase.set('passwords', parsed.passwords);
-        PortalDatabase.set('prayer_timings', parsed.prayer_timings);
-        PortalDatabase.set('history_sections', parsed.history_sections);
-        PortalDatabase.set('activities', parsed.activities);
-        PortalDatabase.set('map_settings', parsed.map_settings);
-        PortalDatabase.set('announcements', parsed.announcements);
+
         PortalDatabase.set('funds', parsed.funds);
         PortalDatabase.set('members', parsed.members);
         PortalDatabase.set('transactions', parsed.transactions);
         PortalDatabase.set('projects', parsed.projects);
         PortalDatabase.set('audit_logs', parsed.auditLogs);
         if (parsed.others) PortalDatabase.set('other_fund_entries', parsed.others);
-        if (parsed.expenses) PortalDatabase.set('expenses', parsed.expenses);
 
-        setRestoreStatus('✅ Database custom state restored successfully! Refreshing...');
+        setRestoreStatus('âœ… Database custom state restored successfully! Refreshing...');
         logAudit('BACKUP_RESTORE', 'Backup Center', 'user_restore', '', 'Uploaded Stringified Data');
         setTimeout(() => {
           window.location.reload();
         }, 1500);
       } else {
-        setRestoreStatus('❌ Invalid JSON model columns mapping failed.');
+        setRestoreStatus('âŒ Invalid JSON model columns mapping failed.');
       }
-    } catch {
-      setRestoreStatus('❌ Syntax error parsing string payload JSON.');
+    } catch (error) {
+      const message = error instanceof Error
+        ? error.message
+        : 'Unexpected restore error.';
+
+      setRestoreStatus(`âŒ Restore failed: ${message}`);
     }
   };
 
@@ -1372,7 +1799,7 @@ export default function AdminPortal({
                         const btn = document.getElementById('ai-save-btn');
                         if (btn) {
                           const origText = btn.innerText;
-                          btn.innerText = "✓ Settings Saved!";
+                          btn.innerText = "âœ“ Settings Saved!";
                           btn.classList.remove('bg-pine-btn');
                           btn.classList.add('bg-emerald-600');
                           setTimeout(() => {
@@ -1392,7 +1819,7 @@ export default function AdminPortal({
 
                 {/* Sidebar tips & quick templates */}
                 <div className="glass-panel p-6 rounded-2xl border border-pine-border bg-pine-bar/30 space-y-4">
-                  <h3 className="text-sm font-button uppercase tracking-wider text-pink-300 font-bold">💡 Tips & Quick Templates</h3>
+                  <h3 className="text-sm font-button uppercase tracking-wider text-pink-300 font-bold">ðŸ’¡ Tips & Quick Templates</h3>
                   <p className="text-xs text-zinc-300 leading-relaxed font-sans">
                     Aap niche diye gaye templates par click kar ke unhe fauran apne knowledge base mein add kar sakte hain:
                   </p>
@@ -1460,9 +1887,9 @@ export default function AdminPortal({
                       Apni website ka tamam local state (passwords, prayer times, history, members, commitments, ledger cashflows, etc.) aik **`.json`** file ke roop mein mehfooz karein. Is file ko aap apne pass safe rakh sakte hain aur backup ke liye use kar sakte hain.
                     </p>
                     <div className="bg-amber-950/20 border border-amber-900/30 p-3.5 rounded-xl space-y-1.5">
-                      <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">🛡️ Browser Protection Status</span>
+                      <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">ðŸ›¡ï¸ Browser Protection Status</span>
                       <p className="text-[11px] text-amber-200/80 leading-relaxed font-sans">
-                        Aapka tamam data aapke browser ki safe local memory mein 100% permanently save hai. Agar Google Cloud ka free quota temporary tor par mukammal ho jaye, tab bhi aapka local computer data bilkul safe rahega.
+                        Aapka local data browser storage mein save hota hai, lekin yeh permanent backup ki guarantee nahi hai. Browser data clear hone ya device kharab hone par local data lost ho sakta hai. Apna data mehfooz rakhne ke liye regular JSON backup download karke safe jagah par rakhein.
                       </p>
                     </div>
                   </div>
@@ -1500,7 +1927,7 @@ export default function AdminPortal({
 
                     {restoreStatus && (
                       <div className={`p-3 rounded-xl text-xs font-bold ${
-                        restoreStatus.startsWith('✅') 
+                        restoreStatus.startsWith('âœ…') 
                           ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-900/40' 
                           : 'bg-rose-950/40 text-rose-400 border border-rose-900/40'
                       }`}>
@@ -1643,7 +2070,7 @@ export default function AdminPortal({
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Form to enter */}
                 <div className="glass-panel p-6 rounded-2xl border border-pine-border relative">
-                  <h3 className="text-sm font-button uppercase tracking-wider text-white mb-4 font-bold flex items-center gap-2">📢 Add Announcement</h3>
+                  <h3 className="text-sm font-button uppercase tracking-wider text-white mb-4 font-bold flex items-center gap-2">ðŸ“¢ Add Announcement</h3>
                   <form onSubmit={handleAddAnnouncement} className="space-y-4">
                     <div>
                       <label className="block text-xs uppercase text-pine-text-body mb-1 font-bold">Title / Tag</label>
@@ -1652,7 +2079,7 @@ export default function AdminPortal({
                         required
                         value={newAnn.title}
                         onChange={(e) => setNewAnn({ ...newAnn, title: e.target.value })}
-                        placeholder="e.g. ⭐ Ramzan-ul-Mubarak"
+                        placeholder="e.g. â­ Ramzan-ul-Mubarak"
                         className="w-full bg-pine-bar/60 border border-pine-border py-2 px-3 rounded-lg text-xs placeholder-pine-text-muted/40 text-white focus:outline-none focus:border-pine-btn"
                       />
                     </div>
@@ -1730,7 +2157,7 @@ export default function AdminPortal({
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-bold text-white">{ann.title}</span>
                               {!ann.active && <span className="text-[10px] bg-red-950/45 text-red-400 px-1.5 py-0.5 rounded uppercase font-button">DRAFT</span>}
-                              {ann.showImage && ann.imageUrl && <span className="text-[10px] bg-teal-950/45 text-teal-400 px-1.5 py-0.5 rounded uppercase font-button">🏞️ Pic ON</span>}
+                              {ann.showImage && ann.imageUrl && <span className="text-[10px] bg-teal-950/45 text-teal-400 px-1.5 py-0.5 rounded uppercase font-button">ðŸžï¸ Pic ON</span>}
                             </div>
                             <p className="text-xs text-pine-text-body mt-1">{ann.content}</p>
                             <span className="text-[10px] text-pine-text-muted block mt-1">Expiry Date: {formatDateStr(ann.expiryDate)}</span>
@@ -1778,7 +2205,7 @@ export default function AdminPortal({
                         {prayer.prayerName.toLowerCase() === 'jummah' && <span className="text-[10px] bg-pine-btn text-white py-0.5 px-2 rounded">FRI HIGH</span>}
                         {prayer.prayerName.toLowerCase() === 'maghrib' && (
                           <span className="text-[10px] bg-amber-500/20 text-amber-400 py-0.5 px-2 border border-amber-500/30 rounded font-bold uppercase animate-pulse">
-                            🌞 AUTO SUNSET
+                            ðŸŒž AUTO SUNSET
                           </span>
                         )}
                       </div>
@@ -1820,7 +2247,7 @@ export default function AdminPortal({
                     
                     {editingPrayer.prayerName.toLowerCase() === 'maghrib' && (
                       <div className="mb-4 text-[11px] bg-amber-500/10 border border-amber-500/20 text-amber-500 p-3 rounded-lg leading-relaxed font-sans">
-                        ⚠️ <strong>Maghrib (Sunset) ka time 100% automatic hai!</strong>
+                        âš ï¸ <strong>Maghrib (Sunset) ka time 100% automatic hai!</strong>
                         <p className="mt-1 text-pine-text-body">Wah Cantt ke daily sunset coordinates ke mutabiq ye roz khud ba khud update hota hai. Aap yahan sirf iske notes edit kar sakte hain.</p>
                       </div>
                     )}
@@ -1903,7 +2330,7 @@ export default function AdminPortal({
                         required
                         value={newHist.title}
                         onChange={(e) => setNewHist({ ...newHist, title: e.target.value })}
-                        placeholder="e.g. Buniyad – 1982"
+                        placeholder="e.g. Buniyad â€“ 1982"
                         className="w-full bg-pine-bar/60 border border-pine-border py-2 px-3 rounded-lg text-xs text-white"
                       />
                     </div>
@@ -2097,7 +2524,7 @@ export default function AdminPortal({
                   </div>
                   <div>
                     <h3 className="text-sm font-heading font-extrabold text-white uppercase tracking-wider">
-                      📖 SPREADSHEET LEDGER ADMIN ROOM (MUSAWWADAAT / UPDATE REGISTERS)
+                      ðŸ“– SPREADSHEET LEDGER ADMIN ROOM (MUSAWWADAAT / UPDATE REGISTERS)
                     </h3>
                     <p className="text-xs text-pine-text-body mt-1 max-w-2xl leading-relaxed">
                       Wasee paimane par cell-value updates, khatm-ul-quran, previous remaining balances aur har har mahine ke amounts ko Excel style me update karne ke liye niche kisi bhi Fund Module Register ko open karein (Public panel me edits strictly locked hain):
@@ -2126,7 +2553,7 @@ export default function AdminPortal({
                           </p>
                         </div>
                         <div className="flex items-center gap-1 text-[11px] font-bold text-rose-300/80 group-hover:text-rose-300 mt-3 font-sans">
-                          Manage & Edit Register <span>→</span>
+                          Manage & Edit Register <span>â†’</span>
                         </div>
                       </button>
                     );
@@ -2142,7 +2569,7 @@ export default function AdminPortal({
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-sm font-heading font-extrabold text-white uppercase tracking-wider flex items-center gap-1.5">
-                      🔄 Ledger Yearly Rollover & Reset (Saalana Data Reset aur Rollover)
+                      ðŸ”„ Ledger Yearly Rollover & Reset (Saalana Data Reset aur Rollover)
                     </h3>
                     <p className="text-xs text-pine-text-body mt-1 max-w-3xl leading-relaxed">
                       Naye saal ka aghaaz karte waqt, aap 1 click se purana data saaf kar sakte hain. Donors/Members delete <strong className="text-amber-450">nahi honge</strong>, sirf un ki monthly entries delete hon gi. Jo un ke unpaid/remaining balances hain wo automatically <strong className="text-emerald-400 font-bold">Previous Remaining (Pichla Baqi)</strong> me shift ho jayenge! Commitments delete nahi hon gi.
@@ -2164,8 +2591,8 @@ export default function AdminPortal({
                         }}
                         className="w-full bg-pine-bar/60 border border-pine-border py-2 px-3 text-xs text-white rounded-lg focus:outline-none focus:border-pine-btn"
                       >
-                        <option value="masjid-fund" className="bg-pine-bar text-white">🕌 Masjid Fund (Gregorian - Jan to Dec)</option>
-                        <option value="bazm-fund" className="bg-pine-bar text-white">🎪 Bazm-e-Raza Fund (Islamic Months)</option>
+                        <option value="masjid-fund" className="bg-pine-bar text-white">ðŸ•Œ Masjid Fund (Gregorian - Jan to Dec)</option>
+                        <option value="bazm-fund" className="bg-pine-bar text-white">ðŸŽª Bazm-e-Raza Fund (Islamic Months)</option>
                       </select>
                     </div>
 
@@ -2185,13 +2612,13 @@ export default function AdminPortal({
 
                   {rolloverError && (
                     <div className="bg-rose-950/30 border border-rose-500/25 p-3 rounded-lg text-xs text-rose-300 font-sans">
-                      ⚠️ {rolloverError}
+                      âš ï¸ {rolloverError}
                     </div>
                   )}
 
                   {rolloverSuccess && (
                     <div className="bg-emerald-950/30 border border-emerald-500/25 p-3 rounded-lg text-xs text-emerald-350 font-sans">
-                      ✅ {rolloverSuccess}
+                      âœ… {rolloverSuccess}
                     </div>
                   )}
 
@@ -2214,7 +2641,7 @@ export default function AdminPortal({
                   ) : (
                     <div className="bg-amber-950/25 border border-amber-500/30 p-4 rounded-xl space-y-3 font-sans">
                       <p className="text-xs text-amber-300 font-bold">
-                        ⚠️ WARNING: Kya aap waqai {rolloverFundId === 'masjid-fund' ? 'Masjid Fund' : 'Bazm-e-Raza Fund'} ka rollover execute karna chahte hain? 
+                        âš ï¸ WARNING: Kya aap waqai {rolloverFundId === 'masjid-fund' ? 'Masjid Fund' : 'Bazm-e-Raza Fund'} ka rollover execute karna chahte hain? 
                       </p>
                       <p className="text-[11px] text-pine-text-body leading-relaxed">
                         Is se is fund ki tamam monthly receipts/payments logs, extra fund receipts aur kharche (expenses) permanent delete ho jayenge. Donors ke bache hue balances new remaining balances me automatically transfer ho jayenge. Ye action wapas nahi liya ja sakta!
@@ -2242,7 +2669,7 @@ export default function AdminPortal({
               {/* SECTION: Regular Donors */}
               <div className="space-y-4 pt-4 border-t border-pine-border/40">
                 <h3 className="text-xs font-bold text-pine-btn-hover uppercase tracking-widest flex items-center gap-2">
-                  <span>👥</span> Contributor Profiles & Regular Payments
+                  <span>ðŸ‘¥</span> Contributor Profiles & Regular Payments
                 </h3>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   {/* Form: Add a fixed donor member */}
@@ -2338,8 +2765,8 @@ export default function AdminPortal({
                         </div>
                       )}
                       
-                      <button type="submit" className="w-full py-2 bg-pine-btn hover:bg-pine-btn-hover text-xs font-button uppercase text-white rounded-lg transition-colors font-bold shadow-lg shadow-emerald-950/20">
-                        Register Contributor Account
+                      <button type="submit" disabled={isAddingMember} className="w-full py-2 bg-pine-btn hover:bg-pine-btn-hover disabled:opacity-50 disabled:cursor-not-allowed text-xs font-button uppercase text-white rounded-lg transition-colors font-bold shadow-lg shadow-emerald-950/20">
+                        {isAddingMember ? 'Saving...' : 'Register Contributor Account'}
                       </button>
                     </form>
                   </div>
@@ -2382,7 +2809,7 @@ export default function AdminPortal({
                               }`}
                             >
                               <span className="font-bold block text-[11px]">
-                                {f.type === 'masjid' ? '🕌 ' : f.type === 'bazm' ? '🎪 ' : '🛠️ '}
+                                {f.type === 'masjid' ? 'ðŸ•Œ ' : f.type === 'bazm' ? 'ðŸŽª ' : 'ðŸ› ï¸ '}
                                 {f.name}
                               </span>
                               <span className="text-[10px] opacity-75 font-normal block mt-0.5">{count} Donors is me hain</span>
@@ -2441,9 +2868,9 @@ export default function AdminPortal({
                             return (
                               <div className="bg-emerald-950/20 border border-emerald-500/40 p-3 rounded-lg flex items-center justify-between animate-fade-in font-sans">
                                 <div>
-                                  <span className="text-[10px] uppercase font-bold text-emerald-400 block tracking-wider">Sr No {sNo} • Contributor Info</span>
+                                  <span className="text-[10px] uppercase font-bold text-emerald-400 block tracking-wider">Sr No {sNo} â€¢ Contributor Info</span>
                                   <h4 className="text-sm font-extrabold text-white mt-0.5">{selectedMember.name}</h4>
-                                  <p className="text-xs text-pine-text-muted mt-0.5">{selectedMember.phone} • Target: {selectedMember.requiredAmount.toLocaleString()} Rs</p>
+                                  <p className="text-xs text-pine-text-muted mt-0.5">{selectedMember.phone} â€¢ Target: {selectedMember.requiredAmount.toLocaleString()} Rs</p>
                                   <div className="flex gap-4 mt-2">
                                     <div className="text-[10px]">
                                       <span className="text-pine-text-body block">Previous Balance</span>
@@ -2510,7 +2937,7 @@ export default function AdminPortal({
                               {/* Options popup/results container */}
                               <div className="max-h-48 overflow-y-auto border border-pine-border/60 bg-pine-bar/45 rounded-lg divide-y divide-pine-border/40">
                                 {matchedDonors.length === 0 ? (
-                                  <p className="p-3 text-[11px] text-amber-500 text-center">⚠️ No donors match "{donorSearchQuery}"</p>
+                                  <p className="p-3 text-[11px] text-amber-500 text-center">âš ï¸ No donors match "{donorSearchQuery}"</p>
                                 ) : (
                                   matchedDonors.slice(0, 8).map((m) => {
                                     // Locate actual Sr No
@@ -2543,7 +2970,7 @@ export default function AdminPortal({
                               </div>
                               
                               {activeCategoryMembers.length === 0 && (
-                                <p className="text-[10px] font-sans text-amber-500 mt-1">⚠️ Is category/fund me koi contributors registered nahi hain. Pehle contributor register karein.</p>
+                                <p className="text-[10px] font-sans text-amber-500 mt-1">âš ï¸ Is category/fund me koi contributors registered nahi hain. Pehle contributor register karein.</p>
                               )}
                             </div>
                           );
@@ -2627,7 +3054,7 @@ export default function AdminPortal({
               {/* SECTION: Direct Receipts & Expenses */}
               <div className="space-y-4 pt-8 border-t border-pine-border/45">
                 <h3 className="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-2">
-                  <span>💰</span> Other Donations & Expenses
+                  <span>ðŸ’°</span> Other Donations & Expenses
                 </h3>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   
@@ -2817,8 +3244,12 @@ export default function AdminPortal({
                           className="w-full bg-pine-bar/60 border border-pine-border py-2 px-3 text-xs text-white rounded-lg focus:outline-none"></textarea>
                       </div>
 
-                      <button type="submit" className="w-full py-2 bg-rose-800 hover:bg-rose-700 text-xs font-button uppercase text-white rounded-lg transition-colors font-bold shadow-lg shadow-rose-950/20">
-                        Save Expense
+                      <button
+                        type="submit"
+                        disabled={isAddingExpense}
+                        className="w-full py-2 bg-rose-800 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-button uppercase text-white rounded-lg transition-colors font-bold shadow-lg shadow-rose-950/20"
+                      >
+                        {isAddingExpense ? 'Saving...' : 'Save Expense'}
                       </button>
                     </form>
                   </div>
@@ -2964,7 +3395,7 @@ export default function AdminPortal({
                               proj.status === 'active' ? 'bg-emerald-950/45 text-emerald-400' : 'bg-rose-950/45 text-rose-450'
                             }`}>{proj.status}</span>
                           </div>
-                          <p className="text-xs text-pine-text-muted mt-1">Target Limit: {proj.targetAmount.toLocaleString()} Rs • Phases: {proj.dynamicMonths.join(' → ')}</p>
+                          <p className="text-xs text-pine-text-muted mt-1">Target Limit: {proj.targetAmount.toLocaleString()} Rs â€¢ Phases: {proj.dynamicMonths.join(' â†’ ')}</p>
                         </div>
                         <div className="flex gap-2 text-sans">
                           <button 
@@ -2998,7 +3429,7 @@ export default function AdminPortal({
                   <div className="w-full max-w-md bg-gradient-to-b from-pine-card to-pine-bar border border-pine-border p-6 rounded-2xl shadow-2xl space-y-4">
                     <div className="text-center">
                       <div className="w-12 h-12 bg-rose-950/50 text-rose-400 border border-rose-500/45 rounded-full flex items-center justify-center mx-auto mb-3">
-                        ⚠️
+                        âš ï¸
                       </div>
                       <h3 className="text-sm font-button uppercase font-extrabold text-white tracking-widest">Delete Project & Ledgers</h3>
                       <p className="text-[11px] text-zinc-400 mt-1.5 leading-relaxed">
@@ -3221,77 +3652,6 @@ export default function AdminPortal({
                 </p>
               </div>
 
-              {/* Cloud Synchronization and Broadcast Panel */}
-              <div className="bg-pine-bar/40 border border-pine-border/60 rounded-2xl p-5 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div className="space-y-1">
-                    <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                      <Cloud className="w-5 h-5 text-sky-400" />
-                      Google Cloud Database Live Sync & Broadcast Engine
-                    </h3>
-                    <p className="text-xs text-pine-text-muted max-w-2xl">
-                      Kya aapne kisi doosre browser ya device par password change kiya hai ya yahan tabdeeli ki hai? Is button ko dabane se aapka local browser aur cloud database bilkul ek sath (100% in sync) ho jayenge!
-                    </p>
-                  </div>
-                  <div>
-                    <button
-                      onClick={async () => {
-                        if (!forceCloudSync) return;
-                        setIsSyncingCloud(true);
-                        try {
-                          const res = await forceCloudSync();
-                          showToast(res.message, "success");
-                        } catch (e: any) {
-                          showToast("Cloud sync failed. Verification check: Cloud database is protected or quota is active. Try again in a bit.", "error");
-                        } finally {
-                          setIsSyncingCloud(false);
-                        }
-                      }}
-                      disabled={isSyncingCloud}
-                      className="w-full sm:w-auto bg-pine-btn hover:bg-pine-btn-hover text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md shadow-black/30 disabled:opacity-50"
-                    >
-                      <RefreshCw className={`w-4 h-4 ${isSyncingCloud ? 'animate-spin' : ''}`} />
-                      {isSyncingCloud ? 'Cloud Syncing...' : 'Force Cloud Sync Now (100%)'}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                  <div className="bg-black/20 rounded-xl p-3 border border-white/5 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center">
-                      <ShieldCheck className="w-4 h-4 text-sky-400" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-pine-text-muted uppercase tracking-wider block">Connection State</span>
-                      <span className="text-xs font-bold text-white flex items-center gap-1.5 mt-0.5">
-                        <span className={`w-2 h-2 rounded-full ${cloudSyncState === 'error' ? 'bg-red-500' : cloudSyncState === 'syncing' ? 'bg-amber-500 animate-ping' : 'bg-green-500'}`} />
-                        {cloudSyncState === 'error' ? 'Quota Limit / Offline' : cloudSyncState === 'syncing' ? 'Syncing...' : 'Live Connected'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="bg-black/20 rounded-xl p-3 border border-white/5 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                      <CloudDownload className="w-4 h-4 text-amber-400" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-pine-text-muted uppercase tracking-wider block">Auto Backup</span>
-                      <span className="text-xs font-bold text-amber-300 block mt-0.5">Active (Real-time)</span>
-                    </div>
-                  </div>
-
-                  <div className="bg-black/20 rounded-xl p-3 border border-white/5 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                      <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-pine-text-muted uppercase tracking-wider block">Device Integrity</span>
-                      <span className="text-xs font-bold text-emerald-300 block mt-0.5">Verified SECURE (SSL)</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
               {(() => {
                 const corePasswords = passwords.filter(p => p.id === 'admin_dashboard' || p.id === 'yearly_rollover');
                 const masjidPasswords = passwords.filter(p => p.id.startsWith('masjid_'));
@@ -3333,7 +3693,7 @@ export default function AdminPortal({
                     {masjidPasswords.length > 0 && (
                       <div className="space-y-3">
                         <h3 className="text-xs font-bold text-sky-400 uppercase tracking-widest flex items-center gap-1.5 bg-sky-950/20 p-2 px-3 rounded-lg border border-sky-500/20">
-                          🕌 Masjid-e-Noorani Monthly-Fund Ledgers Keys
+                          ðŸ•Œ Masjid-e-Noorani Monthly-Fund Ledgers Keys
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {masjidPasswords.map(renderPasswordItem)}
@@ -3345,7 +3705,7 @@ export default function AdminPortal({
                     {bazmPasswords.length > 0 && (
                       <div className="space-y-3">
                         <h3 className="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-1.5 bg-amber-950/20 p-2 px-3 rounded-lg border border-amber-500/20">
-                          🎪 Bazm-e-Raza Islamic monthly Fund Keys
+                          ðŸŽª Bazm-e-Raza Islamic monthly Fund Keys
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {bazmPasswords.map(renderPasswordItem)}
@@ -3356,7 +3716,7 @@ export default function AdminPortal({
                     {/* SECTION 4: Project Specific Passwords */}
                     <div className="space-y-6">
                       <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-widest flex items-center gap-1.5 bg-emerald-950/20 p-2 px-3 rounded-lg border border-emerald-500/20">
-                        🛠️ Dynamic Construction / Development Projects Keys
+                        ðŸ› ï¸ Dynamic Construction / Development Projects Keys
                       </h3>
                       {projects.length === 0 ? (
                         <p className="text-[11px] text-pine-text-muted italic p-4 text-center bg-pine-bar/10 rounded-xl border border-pine-border/30">
@@ -3465,7 +3825,7 @@ export default function AdminPortal({
                         }}
                         className="py-1 px-2.5 bg-red-950/20 hover:bg-red-900/40 text-rose-350 text-[10px] rounded border border-rose-950/40 transition-all font-semibold cursor-pointer font-sans"
                       >
-                        ❌ Clear Wallpaper
+                        âŒ Clear Wallpaper
                       </button>
                     </div>
                   </div>
@@ -3658,7 +4018,7 @@ export default function AdminPortal({
                     </div>
 
                     <div className="flex flex-col sm:flex-row justify-between items-center bg-pine-bar/45 p-4 rounded-xl border border-pine-border/50 text-[11px] text-pine-text-muted gap-2">
-                      <span className="font-sans">💡 Colors are applied in real-time instantly across the whole webpage!</span>
+                      <span className="font-sans">ðŸ’¡ Colors are applied in real-time instantly across the whole webpage!</span>
                       <button
                         type="button"
                         onClick={() => {
@@ -4341,7 +4701,7 @@ export default function AdminPortal({
                               {staff.name}
                             </h4>
                             <p className="text-xs text-amber-400 font-bold uppercase tracking-wider mt-0.5">{staff.position}</p>
-                            <p className="text-[10px] text-zinc-400 font-mono mt-1">📞 {staff.phone || 'No phone added'}</p>
+                            <p className="text-[10px] text-zinc-400 font-mono mt-1">ðŸ“ž {staff.phone || 'No phone added'}</p>
                           </div>
                         </div>
 
@@ -4360,7 +4720,7 @@ export default function AdminPortal({
                                 : 'bg-zinc-800 text-zinc-500 border-zinc-700/40 hover:bg-zinc-700'
                             }`}
                           >
-                            {staff.active !== false ? '● Active' : '○ Disabled'}
+                            {staff.active !== false ? 'â— Active' : 'â—‹ Disabled'}
                           </button>
                           <button
                             type="button"
@@ -4761,6 +5121,7 @@ export default function AdminPortal({
                   <div className="flex gap-2 pt-2">
                     <button
                       type="button"
+                      disabled={isSavingMember}
                       onClick={() => setEditingMember(null)}
                       className="w-1/2 py-2 border border-pine-border text-xs uppercase font-button text-pine-text-body rounded-lg hover:bg-pine-hover/10"
                     >
@@ -4768,9 +5129,10 @@ export default function AdminPortal({
                     </button>
                     <button
                       type="submit"
-                      className="w-1/2 py-2 bg-pine-btn text-xs uppercase font-button text-white rounded-lg hover:bg-pine-btn-hover font-bold"
+                      disabled={isSavingMember}
+                      className="w-1/2 py-2 bg-pine-btn text-xs uppercase font-button text-white rounded-lg hover:bg-pine-btn-hover font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      Save Changes
+                      {isSavingMember ? 'Saving...' : 'Save Changes'}
                     </button>
                   </div>
                 </form>
@@ -4919,16 +5281,18 @@ export default function AdminPortal({
                   <div className="flex gap-2 pt-2">
                     <button
                       type="button"
+                      disabled={isSavingExpense}
                       onClick={() => setEditingExpense(null)}
-                      className="w-1/2 py-2 border border-pine-border text-xs uppercase font-button text-pine-text-body rounded-lg hover:bg-pine-hover/10"
+                      className="w-1/2 py-2 border border-pine-border text-xs uppercase font-button text-pine-text-body rounded-lg hover:bg-pine-hover/10 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="w-1/2 py-2 bg-pine-btn text-xs uppercase font-button text-white rounded-lg hover:bg-pine-btn-hover font-bold"
+                      disabled={isSavingExpense}
+                      className="w-1/2 py-2 bg-pine-btn text-xs uppercase font-button text-white rounded-lg hover:bg-pine-btn-hover font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      Save Changes
+                      {isSavingExpense ? 'Saving...' : 'Save Changes'}
                     </button>
                   </div>
                 </form>
@@ -5055,3 +5419,7 @@ export default function AdminPortal({
     </div>
   );
 }
+
+
+
+

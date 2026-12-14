@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "publishedAt": "2026-12-06T05:17:39.059Z",
+  "prayerTimings": [
+    {
+      "id": "1",
+      "prayerName": "Fajr",
+      "azaanTime": "04:15",
+      "prayerTime": "04:45",
+      "notes": "Dars-e-Quran subah sabaq"
+    },
+    {
+      "id": "2",
+      "prayerName": "Zuhr",
+      "azaanTime": "12:30",
+      "prayerTime": "13:00",
+      "notes": "Zawal time 12:10 ke baad"
+    },
+    {
+      "id": "3",
+      "prayerName": "Asr",
+      "azaanTime": "16:45",
+      "prayerTime": "17:00",
+      "notes": "Chaye aur dars program"
+    },
+    {
+      "id": "4",
+      "prayerName": "Maghrib",
+      "azaanTime": "19:15",
+      "prayerTime": "19:18",
+      "notes": "Azaan ke fauran baad"
+    },
+    {
+      "id": "5",
+      "prayerName": "Isha",
+      "azaanTime": "20:45",
+      "prayerTime": "21:00",
+      "notes": "Taleem program weekly"
+    },
+    {
+      "id": "6",
+      "prayerName": "Jummah",
+      "azaanTime": "12:45",
+      "prayerTime": "13:30",
+      "notes": "Khutba Arabic 01:00 baje"
+    }
+  ],
+  "announcements": [
+    {
+      "id": "2",
+      "title": "📢 Clean Water Filtration",
+      "content": "Dono makhsoos gates par jadeed water filtration systems lagaye ja chuke hain. Muft peenay ke saaf pani ki supply jari hai.",
+      "expiryDate": "2026-12-31"
+    }
+  ],
+  "activities": [
+    {
+      "id": "1",
+      "title": "Dars-e-Quran",
+      "timing": "Maghrib ke baad",
+      "description": "Tafseer ul Quran ka sabaq jis mein aam feham urdu mein aayatein bayan ki jati hain.",
+      "sortOrder": 1
+    },
+    {
+      "id": "2",
+      "title": "Taleem Program",
+      "timing": "Asar ke baad",
+      "description": "Bache aur baron ko sahih talaffuz ke sath Quran-e-Pak ka qaida aur namaz ke masail sikhao.",
+      "sortOrder": 2
+    },
+    {
+      "id": "3",
+      "title": "Hifz Classes",
+      "timing": "Din mein 4 times",
+      "description": "Zaheen bacho ke liye hifz-e-quran ki makhsoos darsgah jahan asatiza nigrani karte hain.",
+      "sortOrder": 3
+    }
+  ],
+  "historySections": [
+    {
+      "id": "1",
+      "title": "Buniyad – 1982",
+      "content": "Masjid Al Habib Noorani ki buniyad 1982 mein Wah Cantt ke pur-sukoon mahol mein rakhi gayi. Shuru mein ye choti si kachi tameer thi jahan chand afraat namaz parha karte the.",
+      "sortOrder": 1
+    },
+    {
+      "id": "2",
+      "title": "Taraqqi (Tameer-e-Nau)",
+      "content": "2005 mein masjid ki jadeed tameer-e-nau ka aghaaz kiya gaya. Khubsurat gumbad, jadeed cooling system, aur do naye minaar tameer kiye gaye taake ziyada namazi sama sakein.",
+      "sortOrder": 2
+    },
+    {
+      "id": "3",
+      "title": "Halat-e-Hazra",
+      "content": "Alhamdulillah, aaj masjid mein 2,500 se zayed namazi ki gunjaish hai. Fully air-conditioned halls, automatic wuzu systems aur ek shandaar islami library dastyaab hai.",
+      "sortOrder": 3
+    },
+    {
+      "id": "4",
+      "title": "Mustaqbil Ke Khwab",
+      "content": "Hum aik computer academy aur muft medical dispensory qayem karne ka irada rakhte hain. Iske sath hi poori building ko solar energy par shift kiya ja raha hai.",
+      "sortOrder": 4
+    }
+  ],
+  "location": {
+    "address": "Saddar Bazar, G.T Road, Wah Cantt, Rawalpindi, Punjab, Pakistan",
+    "details": "Main bypass se kareeb, markazi commercial market ke sath."
+  }
+}

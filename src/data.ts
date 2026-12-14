@@ -22,7 +22,7 @@ import {
   Commitment,
   ReligiousStaff
 } from './types';
-import { saveToCloud } from './firebase';
+
 
 // Gregorian months for Masjid Fund
 export const GREGORIAN_MONTHS = [
@@ -298,8 +298,7 @@ export class PortalDatabase {
     try {
       localStorage.setItem(`masjid_habib_${key}`, JSON.stringify(value));
       localStorage.setItem(`masjid_habib_time_${key}`, Date.now().toString());
-      // Background async backup to Firestore
-      saveToCloud(key, value).catch(e => console.error('Cloud backup error:', e));
+
     } catch (e) {
       // Fail silent
     }
