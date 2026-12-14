@@ -1,7 +1,7 @@
-﻿import { randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type { VercelRequest } from "@vercel/node";
 import type { ClientSession, Db } from "mongodb";
-import type { AuthenticatedAdmin } from "./auth";
+import type { AuthenticatedAdmin } from "./auth.js";
 
 export type AuditAction =
   | "ADD"

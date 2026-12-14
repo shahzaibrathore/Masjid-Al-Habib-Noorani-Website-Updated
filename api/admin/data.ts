@@ -1,6 +1,6 @@
-﻿import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getDatabase } from "../_lib/mongodb";
-import { getAuthenticatedAdmin } from "../_lib/auth";
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { getDatabase } from "../_lib/mongodb.js";
+import { getAuthenticatedAdmin } from "../_lib/auth.js";
 
 const SETTINGS_KEYS = [
   "prayer_timings",

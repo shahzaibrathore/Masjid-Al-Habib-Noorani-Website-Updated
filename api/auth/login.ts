@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import argon2 from "argon2";
 import { createHmac } from "node:crypto";
-import { getDatabase } from "../_lib/mongodb";
-import { createAdminSession } from "../_lib/auth";
+import { getDatabase } from "../_lib/mongodb.js";
+import { createAdminSession } from "../_lib/auth.js";
 
 const DUMMY_HASH = argon2.hash(
   "invalid-login-placeholder-never-use-as-a-password",

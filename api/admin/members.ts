@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { randomUUID } from "node:crypto";
-import { getDatabase } from "../_lib/mongodb";
-import { getAuthenticatedAdmin } from "../_lib/auth";
-import { withMongoTransaction } from "../_lib/transactions";
-import { writeAuditLog } from "../_lib/audit";
+import { getDatabase } from "../_lib/mongodb.js";
+import { getAuthenticatedAdmin } from "../_lib/auth.js";
+import { withMongoTransaction } from "../_lib/transactions.js";
+import { writeAuditLog } from "../_lib/audit.js";
 
 type MemberRecord = {
   _id: string;

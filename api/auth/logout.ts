@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getDatabase } from "../_lib/mongodb";
-import { destroyAdminSession } from "../_lib/auth";
+import { getDatabase } from "../_lib/mongodb.js";
+import { destroyAdminSession } from "../_lib/auth.js";
 
 function isSameOrigin(req: VercelRequest): boolean {
   const origin = req.headers.origin;

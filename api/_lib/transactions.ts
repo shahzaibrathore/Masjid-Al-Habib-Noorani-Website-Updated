@@ -1,5 +1,5 @@
-﻿import type { ClientSession, Db } from "mongodb";
-import { getDatabase, getMongoClient } from "./mongodb";
+import type { ClientSession, Db } from "mongodb";
+import { getDatabase, getMongoClient } from "./mongodb.js";
 
 /**
  * Runs related MongoDB operations atomically.
