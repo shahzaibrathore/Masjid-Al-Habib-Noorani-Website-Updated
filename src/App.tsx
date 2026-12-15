@@ -997,8 +997,8 @@ export default function App() {
               {/* Dedicated Title Reveal (Staggered Animation 4) */}
               <div className="mb-4">
                 <div className="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[11px] font-button font-bold uppercase tracking-widest shadow-inner mb-3">
-                  <span>Ø¬Ø§Ù…Ø¹ Ù…Ø³Ø¬Ø¯ Ø§Ù„Ø­Ø¨ÛŒØ¨ Ù†ÙˆØ±Ø§Ù†ÛŒ</span>
-                  <span className="text-amber-400 text-xs">âœ¦</span>
+                  <span>Jamia Masjid Al-Habib Noorani</span>
+                  <span className="text-amber-400 text-xs">✦</span>
                   <span>Wah Cantt</span>
                 </div>
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-extrabold tracking-tight uppercase leading-none text-gradient-luxury drop-shadow-md">
@@ -1043,7 +1043,7 @@ export default function App() {
               {/* Small credits footer */}
               <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
                 <span className="text-[10px] font-mono text-pine-text-muted select-none">
-                  Wah Cantt â€¢ Pakistan
+                  Wah Cantt • Pakistan
                 </span>
               </div>
             </div>
@@ -1178,7 +1178,7 @@ export default function App() {
 
                           <div className="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[11px] font-button font-bold uppercase tracking-widest shadow-inner">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                            <span>Markazi Jamia Masjid â€¢ Masjid Al-Habib Noorani</span>
+                            <span>Markazi Jamia Masjid • Masjid Al-Habib Noorani</span>
                           </div>
                           
                           <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-extrabold uppercase tracking-tight leading-none pt-2 text-gradient-luxury drop-shadow-md">
@@ -1252,7 +1252,7 @@ export default function App() {
 
                         <div className="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[11px] font-button font-bold uppercase tracking-widest shadow-inner">
                           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span>Markazi Jamia Masjid â€¢ Masjid Al-Habib Noorani</span>
+                          <span>Markazi Jamia Masjid • Masjid Al-Habib Noorani</span>
                         </div>
                         
                         <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-extrabold uppercase tracking-tight leading-none pt-2 text-gradient-luxury drop-shadow-md">
@@ -1556,7 +1556,7 @@ export default function App() {
                   />
                   <div>
                     <span className="font-heading font-bold text-white uppercase block">Masjid Al-Habib Noorani</span>
-                    <span className="text-[10px] block">Bahtar Morr â€¢ Wah Cantt â€¢ Punjab â€¢ Pakistan</span>
+                    <span className="text-[10px] block">Bahtar Morr • Wah Cantt • Punjab • Pakistan</span>
                   </div>
                 </div>
 
@@ -1566,7 +1566,7 @@ export default function App() {
                 </div>
 
                 <div className="font-mono text-[10px]">
-                  Â© 2026 Masjid Al-Habib Noorani. All Rights Reserved.
+                  © 2026 Masjid Al-Habib Noorani. All Rights Reserved.
                 </div>
               </div>
             </footer>
@@ -1842,8 +1842,8 @@ export default function App() {
             className="flex items-center gap-2 bg-gradient-to-r from-emerald-850 to-teal-800 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold uppercase px-5 py-3.5 rounded-full shadow-2xl border-2 border-amber-500/60 transition-all hover:scale-105 active:scale-95 cursor-pointer text-xs tracking-wider animate-fadeIn"
             title="Pichlay page par wapis jayen / Go Back"
           >
-            <span className="text-sm font-black text-amber-400">â†</span>
-            <span className="text-white drop-shadow">Pichla Page / ÙˆØ§Ù¾Ø³ Ø¢Ø¦ÛŒÚº</span>
+            <span className="text-sm font-black text-amber-400">←</span>
+            <span className="text-white drop-shadow">Pichla Page / Go Back</span>
           </button>
         </div>
       )}
