@@ -974,7 +974,10 @@ export default function App() {
               
               {/* Sacred Calligraphy Header */}
               <div className="text-amber-400 font-serif text-lg md:text-xl tracking-widest opacity-95 mb-4 select-none drop-shadow-sm">
-                Ø¨ÙØ³Ù’Ù…Ù Ø§Ù„Ù„ÙŽÙ‘Ù‡Ù Ø§Ù„Ø±ÙŽÙ‘Ø­Ù’Ù…ÙŽÙ°Ù†Ù Ø§Ù„Ø±ÙŽÙ‘Ø­ÙÙŠÙ…Ù
+                <div dir="rtl" lang="ar" className="block space-y-2 tracking-normal leading-loose">
+                  <div>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+                  <div>وَإِن تَعُدُّوا۟ نِعۡمَةَ ٱللَّهِ لَا تُحۡصُوهَآ ۗ إِنَّ ٱللَّهَ لَغَفُورٌۭ رَّحِيمٌۭ ﴿١٨﴾</div>
+                </div>
               </div>
 
               {/* Official Mosque Logo on Landing page */}
