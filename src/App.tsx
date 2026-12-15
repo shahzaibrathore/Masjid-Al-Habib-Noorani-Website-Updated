@@ -973,7 +973,7 @@ export default function App() {
             <div className="text-center max-w-xl w-full">
               
               {/* Sacred Calligraphy Header */}
-              <div className="text-amber-400 font-serif text-lg md:text-xl tracking-widest opacity-95 mb-4 select-none drop-shadow-sm">
+              <div className="text-amber-400 arabic-calligraphy text-lg md:text-xl opacity-95 mb-4 select-none drop-shadow-sm">
                 <div dir="rtl" lang="ar" className="block space-y-2 tracking-normal leading-loose">
                   <div>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
                   <div>وَإِن تَعُدُّوا۟ نِعۡمَةَ ٱللَّهِ لَا تُحۡصُوهَآ ۗ إِنَّ ٱللَّهَ لَغَفُورٌۭ رَّحِيمٌۭ ﴿١٨﴾</div>
@@ -1175,8 +1175,11 @@ export default function App() {
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                         <div className="lg:col-span-7 text-center lg:text-left space-y-4">
                           {/* Sacred Calligraphy Header */}
-                          <div className="text-amber-400 font-serif text-base md:text-lg tracking-widest opacity-95 select-none drop-shadow-sm">
-                            Ø¨ÙØ³Ù’Ù…Ù Ø§Ù„Ù„ÙŽÙ‘Ù‡Ù Ø§Ù„Ø±ÙŽÙ‘Ø­Ù’Ù…ÙŽÙ°Ù†Ù Ø§Ù„Ø±ÙŽÙ‘Ø­ÙÙŠÙ…Ù
+                          <div className="text-amber-400 arabic-calligraphy text-base md:text-lg opacity-95 select-none drop-shadow-sm">
+                            <div dir="rtl" lang="ar" className="block space-y-2">
+                              <div>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+                              <div>وَإِن تَعُدُّوا۟ نِعۡمَةَ ٱللَّهِ لَا تُحۡصُوهَآ ۗ إِنَّ ٱللَّهَ لَغَفُورٌۭ رَّحِيمٌۭ ﴿١٨﴾</div>
+                            </div>
                           </div>
 
                           <div className="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[11px] font-button font-bold uppercase tracking-widest shadow-inner">
@@ -1249,8 +1252,11 @@ export default function App() {
                     ) : (
                       <div className="max-w-4xl mx-auto text-center space-y-6 py-8">
                         {/* Sacred Calligraphy Header */}
-                        <div className="text-amber-400 font-serif text-base md:text-lg tracking-widest opacity-95 select-none drop-shadow-sm mb-2">
-                          Ø¨ÙØ³Ù’Ù…Ù Ø§Ù„Ù„ÙŽÙ‘Ù‡Ù Ø§Ù„Ø±ÙŽÙ‘Ø­Ù’Ù…ÙŽÙ°Ù†Ù Ø§Ù„Ø±ÙŽÙ‘Ø­ÙÙŠÙ…Ù
+                        <div className="text-amber-400 arabic-calligraphy text-base md:text-lg opacity-95 select-none drop-shadow-sm mb-2">
+                          <div dir="rtl" lang="ar" className="block space-y-2">
+                            <div>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+                            <div>وَإِن تَعُدُّوا۟ نِعۡمَةَ ٱللَّهِ لَا تُحۡصُوهَآ ۗ إِنَّ ٱللَّهَ لَغَفُورٌۭ رَّحِيمٌۭ ﴿١٨﴾</div>
+                          </div>
                         </div>
 
                         <div className="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[11px] font-button font-bold uppercase tracking-widest shadow-inner">
