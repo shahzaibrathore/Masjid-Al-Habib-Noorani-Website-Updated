@@ -1489,7 +1489,7 @@ export default function AdminPortal({
         // Restore MongoDB-backed expenses first, if included in the backup.
         if (Object.prototype.hasOwnProperty.call(parsed, 'expenses')) {
           if (!Array.isArray(parsed.expenses)) {
-            setRestoreStatus('âŒ Backup expenses data must be an array.');
+            setRestoreStatus('Error: Backup expenses data must be an array.');
             return;
           }
 
@@ -1571,20 +1571,20 @@ export default function AdminPortal({
         PortalDatabase.set('audit_logs', parsed.auditLogs);
         if (parsed.others) PortalDatabase.set('other_fund_entries', parsed.others);
 
-        setRestoreStatus('âœ… Database custom state restored successfully! Refreshing...');
+        setRestoreStatus('✅ Database custom state restored successfully! Refreshing...');
         logAudit('BACKUP_RESTORE', 'Backup Center', 'user_restore', '', 'Uploaded Stringified Data');
         setTimeout(() => {
           window.location.reload();
         }, 1500);
       } else {
-        setRestoreStatus('âŒ Invalid JSON model columns mapping failed.');
+        setRestoreStatus('Error: Invalid JSON model columns mapping failed.');
       }
     } catch (error) {
       const message = error instanceof Error
         ? error.message
         : 'Unexpected restore error.';
 
-      setRestoreStatus(`âŒ Restore failed: ${message}`);
+      setRestoreStatus(`Error: Restore failed: ${message}`);
     }
   };
 
@@ -1927,7 +1927,7 @@ export default function AdminPortal({
 
                     {restoreStatus && (
                       <div className={`p-3 rounded-xl text-xs font-bold ${
-                        restoreStatus.startsWith('âœ…') 
+                        restoreStatus.startsWith('✅')
                           ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-900/40' 
                           : 'bg-rose-950/40 text-rose-400 border border-rose-900/40'
                       }`}>
@@ -2079,7 +2079,7 @@ export default function AdminPortal({
                         required
                         value={newAnn.title}
                         onChange={(e) => setNewAnn({ ...newAnn, title: e.target.value })}
-                        placeholder="e.g. â­ Ramzan-ul-Mubarak"
+                        placeholder="e.g. ⭐ Ramzan-ul-Mubarak"
                         className="w-full bg-pine-bar/60 border border-pine-border py-2 px-3 rounded-lg text-xs placeholder-pine-text-muted/40 text-white focus:outline-none focus:border-pine-btn"
                       />
                     </div>
@@ -2157,7 +2157,7 @@ export default function AdminPortal({
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-bold text-white">{ann.title}</span>
                               {!ann.active && <span className="text-[10px] bg-red-950/45 text-red-400 px-1.5 py-0.5 rounded uppercase font-button">DRAFT</span>}
-                              {ann.showImage && ann.imageUrl && <span className="text-[10px] bg-teal-950/45 text-teal-400 px-1.5 py-0.5 rounded uppercase font-button">ðŸžï¸ Pic ON</span>}
+                              {ann.showImage && ann.imageUrl && <span className="text-[10px] bg-teal-950/45 text-teal-400 px-1.5 py-0.5 rounded uppercase font-button">Pic ON</span>}
                             </div>
                             <p className="text-xs text-pine-text-body mt-1">{ann.content}</p>
                             <span className="text-[10px] text-pine-text-muted block mt-1">Expiry Date: {formatDateStr(ann.expiryDate)}</span>
@@ -2330,7 +2330,7 @@ export default function AdminPortal({
                         required
                         value={newHist.title}
                         onChange={(e) => setNewHist({ ...newHist, title: e.target.value })}
-                        placeholder="e.g. Buniyad â€“ 1982"
+                        placeholder="e.g. Buniyad – 1982"
                         className="w-full bg-pine-bar/60 border border-pine-border py-2 px-3 rounded-lg text-xs text-white"
                       />
                     </div>
@@ -2618,7 +2618,7 @@ export default function AdminPortal({
 
                   {rolloverSuccess && (
                     <div className="bg-emerald-950/30 border border-emerald-500/25 p-3 rounded-lg text-xs text-emerald-350 font-sans">
-                      âœ… {rolloverSuccess}
+                      ✅ {rolloverSuccess}
                     </div>
                   )}
 

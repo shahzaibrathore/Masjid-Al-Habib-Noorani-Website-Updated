@@ -1660,7 +1660,7 @@ export default function FundDetailsView({
                     )}
                   </div>
                   <div>
-                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">6. ðŸ¤ Commitments</h4>
+                    <h4 className="font-heading font-extrabold text-white text-xs tracking-wide">6. 🤝 Commitments</h4>
                     <p className="text-[10px] text-pine-text-muted mt-1 leading-relaxed">Remaining amounts & pending contributions from members.</p>
                   </div>
                 </button>
